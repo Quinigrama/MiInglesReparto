@@ -51,7 +51,7 @@ let av = 0; function aviso(t){ $('aviso').textContent = t; $('aviso').hidden = f
 
 /* ---------- Pintar ---------- */
 let x = null;
-function paso(id, hecho, sub, tag){ $(id).querySelector('small').textContent = sub; const e = $(id).querySelector('em'); e.textContent = hecho ? '✓ Hoy' : tag || ''; e.hidden = !hecho && !tag; }
+function paso(id, hecho, sub, tag){ $(id).querySelector('small').textContent = hecho ? '✅ Hecho hoy · ' + sub : sub + (tag ? ' · ' + tag : ''); }
 async function pinta(){
   await load(); D.oLv = Math.min(3, Math.max(0, +(window.Datos.get('oido-prefs', {}).lv ?? 1))); D.hoyC = window.Datos.get('curso-hoy', {}); x = calc();
   const L = D.L, nuevas = LISTA.filter(m => !L.m[m[0]] && x[m[4]] >= m[5]);

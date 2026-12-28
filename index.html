@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mi Inglés de Reparto</title>
-<meta name="claude:search" content="Mi Inglés de Reparto: curso de inglés para repartidores que hablan español. Portada azul con fichas y botones de colores que lleva a tres secciones (Jardín de Palabras, Entrena el oído, Tu voz y la máquina), con medallas, racha y copia en Google Drive.">
+<meta name="claude:search" content="Mi Inglés de Reparto: curso de inglés para repartidores que hablan español. Portada verde tapete con fichas y botones dorados que lleva a tres secciones (Jardín de Palabras, Entrena el oído, Tu voz y la máquina), con medallas, racha y copia en Google Drive.">
 <meta name="description" content="Inglés para repartidores: aprende palabras, entrena el oído y practica la pronunciación con diálogos del reparto.">
-<meta name="theme-color" content="#1c4a82">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#174a2e">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,6 +17,7 @@
 </head>
 <body>
 <section id="inicio">
+  <button class="instalar" id="bInst" aria-label="Instalar la app" title="Instalar">📲</button>
   <div class="abanico">
     <button class="ficha" style="--g:rotate(-13deg) translateY(12px)" data-en="Door" data-es="puerta" aria-label="Door, puerta: oír"><svg viewBox="0 0 64 84"><rect x="10" y="6" width="44" height="74" rx="3" fill="#7a4a24"/><rect x="14" y="10" width="36" height="70" fill="#c62828"/><path d="M14 10h18v70H14z" fill="#d94a3f"/><rect x="20" y="17" width="24" height="17" rx="2" fill="#9cd4f5" stroke="#7d1717" stroke-width="2"/><rect x="20" y="52" width="24" height="20" rx="2" fill="none" stroke="#7d1717" stroke-width="2"/><rect x="25" y="41" width="14" height="5" rx="2.5" fill="#f2c14e"/><circle cx="45" cy="48" r="3" fill="#f2c14e"/></svg>door</button>
     <button class="ficha" style="--g:rotate(-6deg) translateY(3px)" data-en="Key" data-es="llave" aria-label="Key, llave: oír"><svg viewBox="0 0 64 84"><g transform="rotate(18 32 42)"><path d="M28 34h9v42h-9z" fill="#e0a92e"/><path d="M37 58h11v7H37zM37 69h8v7h-8z" fill="#c48d1a"/><circle cx="32.500" cy="22" r="17" fill="#f2c14e"/><path d="M32.500 5a17 17 0 0 1 0 34z" fill="#e0a92e"/><circle cx="32.500" cy="19" r="6" fill="#fff8e7"/></g></svg>key</button>
@@ -31,17 +32,14 @@
     <div class="pie" id="rSig"></div>
     <div class="cifras"><span>🔥 <b id="cR">0</b> <span id="cRt">días</span></span><span>🌱 <b id="cP">0</b> <span id="cPt"></span></span><span>🏅 <b id="cM">0</b> <span id="cMt"></span></span></div>
   </div>
-  <a class="boton grande" id="ir" href="jardin.html">▶ Empezar la ruta</a>
-  <div class="pasos">
-    <a class="boton grande paso verde" id="p1" href="jardin.html"><i aria-hidden="true">🌱</i><span>Jardín de Palabras<small>…</small></span><em hidden></em></a>
-    <a class="boton grande paso cielo" id="p2" href="oido.html"><i aria-hidden="true">🎧</i><span>Entrena el oído<small>…</small></span><em hidden></em></a>
-    <a class="boton grande paso coral" id="p3" href="curso.html"><i aria-hidden="true">🎙️</i><span>Tu voz y la máquina<small>…</small></span><em hidden></em></a>
-  </div>
+  <a class="boton grande online" id="ir" href="jardin.html">▶ Empezar la ruta</a>
+  <a class="boton grande" id="p1" href="jardin.html">🌱 Jardín de Palabras<small>…</small></a>
+  <a class="boton grande" id="p2" href="oido.html">🎧 Entrena el oído<small>…</small></a>
+  <a class="boton grande" id="p3" href="curso.html">🎙️ Tu voz y la máquina<small>…</small></a>
+  <a class="boton secund" href="#logros">🏅 Mis logros</a>
   <div id="driveChip"></div>
-  <div class="dos">
-    <a class="boton secund" href="#logros">🏅 Mis logros</a><a class="boton secund" href="#ajustes">⚙️ Ajustes</a>
-    <a class="boton secund" href="#ayuda">📖 Cómo se usa</a><button class="secund" id="bInst">📲 Instalar</button>
-  </div>
+  <a class="boton secund" href="#ajustes">⚙️ Ajustes</a>
+  <a class="boton secund" href="#ayuda">📖 Cómo se usa</a>
   <p class="pie">© 2026 Roberto · Quinigrama</p>
 </section>
 
