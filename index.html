@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mi Inglés de Reparto</title>
+<meta name="claude:search" content="Mi Inglés de Reparto: curso de inglés para repartidores que hablan español. Portada azul con fichas y botones de colores que lleva a tres secciones (Jardín de Palabras, Entrena el oído, Tu voz y la máquina), con medallas, racha y copia en Google Drive.">
+<meta name="description" content="Inglés para repartidores: aprende palabras, entrena el oído y practica la pronunciación con diálogos del reparto.">
+<meta name="theme-color" content="#1c4a82">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi Inglés">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<section id="inicio">
+  <div class="abanico">
+    <button class="ficha" style="--g:rotate(-13deg) translateY(12px)" data-en="Door" data-es="puerta" aria-label="Door, puerta: oír"><svg viewBox="0 0 64 84"><rect x="10" y="6" width="44" height="74" rx="3" fill="#7a4a24"/><rect x="14" y="10" width="36" height="70" fill="#c62828"/><path d="M14 10h18v70H14z" fill="#d94a3f"/><rect x="20" y="17" width="24" height="17" rx="2" fill="#9cd4f5" stroke="#7d1717" stroke-width="2"/><rect x="20" y="52" width="24" height="20" rx="2" fill="none" stroke="#7d1717" stroke-width="2"/><rect x="25" y="41" width="14" height="5" rx="2.5" fill="#f2c14e"/><circle cx="45" cy="48" r="3" fill="#f2c14e"/></svg>door</button>
+    <button class="ficha" style="--g:rotate(-6deg) translateY(3px)" data-en="Key" data-es="llave" aria-label="Key, llave: oír"><svg viewBox="0 0 64 84"><g transform="rotate(18 32 42)"><path d="M28 34h9v42h-9z" fill="#e0a92e"/><path d="M37 58h11v7H37zM37 69h8v7h-8z" fill="#c48d1a"/><circle cx="32.500" cy="22" r="17" fill="#f2c14e"/><path d="M32.500 5a17 17 0 0 1 0 34z" fill="#e0a92e"/><circle cx="32.500" cy="19" r="6" fill="#fff8e7"/></g></svg>key</button>
+    <button class="ficha" style="--g:translateY(0)" data-en="Good morning! I'm Bob" data-es="¡Buenos días! Soy Bob" aria-label="Bob, el robot: oír su saludo"><svg viewBox="0 0 64 84"><use href="#bob"/></svg>Bob</button>
+    <button class="ficha" style="--g:rotate(6deg) translateY(3px)" data-en="Parcel" data-es="paquete" aria-label="Parcel, paquete: oír"><svg viewBox="0 0 64 84"><path d="M32 18 58 31v31L32 76 6 62V31z" fill="#b9803f"/><path d="M32 45v31L6 62V31z" fill="#d79d58"/><path d="M32 18 58 31 32 45 6 31z" fill="#edbd7c"/><path d="m15 26.500 26 14v11l7-4V37L22 23z" fill="#fff0cf"/><path d="m11 47 11 6v9l-11-6z" fill="#fffdf5"/><path d="m13 51 7 4M13 55l5 3" stroke="#1c3a63" stroke-width="1.500"/></svg>parcel</button>
+    <button class="ficha" style="--g:rotate(13deg) translateY(12px)" data-en="Van" data-es="furgoneta" aria-label="Van, furgoneta: oír"><svg viewBox="0 0 64 84"><ellipse cx="32" cy="66" rx="29" ry="4" fill="#d8cba8"/><path d="M4 26q0-4 4-4h31v39H4z" fill="#f2c14e"/><path d="M39 30h11q3 0 5 4l5 11q1 2 1 5v11H39z" fill="#2f6fb8"/><path d="M43 34h7l5 11H43z" fill="#cdeafc"/><path d="M4 50h35v5H4z" fill="#c62828"/><circle cx="16" cy="62" r="7" fill="#22303f"/><circle cx="16" cy="62" r="3" fill="#d6dde6"/><circle cx="49" cy="62" r="7" fill="#22303f"/><circle cx="49" cy="62" r="3" fill="#d6dde6"/></svg>van</button>
+  </div>
+  <h1>Mi <span>Inglés</span><small>de Reparto</small></h1>
+  <div class="rango">
+    <div>👤 <span id="yo"></span> · <b id="rNom">En prácticas</b></div>
+    <div class="barra-p"><i id="rBar" style="width:0"></i></div>
+    <div class="pie" id="rSig"></div>
+    <div class="cifras"><span>🔥 <b id="cR">0</b> <span id="cRt">días</span></span><span>🌱 <b id="cP">0</b> <span id="cPt"></span></span><span>🏅 <b id="cM">0</b> <span id="cMt"></span></span></div>
+  </div>
+  <a class="boton grande" id="ir" href="jardin.html">▶ Empezar la ruta</a>
+  <div class="pasos">
+    <a class="boton grande paso verde" id="p1" href="jardin.html"><i aria-hidden="true">🌱</i><span>Jardín de Palabras<small>…</small></span><em hidden></em></a>
+    <a class="boton grande paso cielo" id="p2" href="oido.html"><i aria-hidden="true">🎧</i><span>Entrena el oído<small>…</small></span><em hidden></em></a>
+    <a class="boton grande paso coral" id="p3" href="curso.html"><i aria-hidden="true">🎙️</i><span>Tu voz y la máquina<small>…</small></span><em hidden></em></a>
+  </div>
+  <div id="driveChip"></div>
+  <div class="dos">
+    <a class="boton secund" href="#logros">🏅 Mis logros</a><a class="boton secund" href="#ajustes">⚙️ Ajustes</a>
+    <a class="boton secund" href="#ayuda">📖 Cómo se usa</a><button class="secund" id="bInst">📲 Instalar</button>
+  </div>
+  <p class="pie">© 2026 Roberto · Quinigrama</p>
+</section>
+
+<section id="logros" hidden>
+  <div class="barra"><a class="boton volver" href="#inicio">← Volver</a><h2>🏅 Mis logros</h2><b id="mTot"></b></div>
+  <div id="mCaja"></div>
+</section>
+
+<section id="ajustes" hidden>
+  <div class="barra"><a class="boton volver" href="#inicio">← Volver</a><h2>⚙️ Ajustes</h2></div>
+  <div class="grupo"><h3>Quién aprende</h3><div id="userBox"></div></div>
+  <div class="grupo"><h3>Guardar en Google Drive</h3><div id="driveBox"></div></div>
+  <div class="grupo"><h3>Copia de seguridad</h3><p class="nota">Un solo archivo con las tres secciones y tus medallas. También puedes importar las copias que hiciste en Mi Voz.</p>
+    <div class="fila"><button class="secund" id="bkDown">⇩ Guardar copia</button><button class="secund" id="bkBtn">⇪ Importar copia</button><input type="file" id="bkIn" accept=".json,application/json" class="escondido" tabindex="-1" aria-label="Archivo de la copia"></div>
+    <p class="status" id="bkSt" role="status"></p></div>
+  <p class="nota">El acento, la velocidad y el ruido de calle se cambian dentro de cada sección.</p>
+</section>
+
+<section id="ayuda" hidden>
+  <div class="barra"><a class="boton volver" href="#inicio">← Volver</a><h2>📖 Cómo se usa</h2></div>
+  <div class="grupo"><h3>Tu ruta de cada día</h3><ol>
+    <li><b>🌱 Jardín de Palabras.</b> Riega las palabras que lo pidan y planta las nuevas. Cuenta para hoy cuando has practicado y no queda nada por regar.</li>
+    <li><b>🎧 Entrena el oído.</b> Escucha los diálogos sin texto. Cuenta para hoy a los 10 minutos.</li>
+    <li><b>🎙️ Tu voz y la máquina.</b> Di las frases en voz alta y compáralas. Cuenta para hoy a las 5 frases.</li></ol>
+    <p>No hace falta seguir el orden: entra donde quieras.</p></div>
+  <div class="grupo"><h3>Rango y medallas</h3><p>El rango sube con las palabras plantadas. Las medallas ganadas no se pierden, aunque una palabra se te olvide y tengas que volver a plantarla.</p></div>
+  <div class="grupo"><h3>Dónde se guarda</h3><p>Todo queda en este navegador. Si conectas Google Drive, también en tu Drive, y así lo tienes igual en el móvil y en el ordenador.</p></div>
+  <div class="grupo"><h3>Mientras conduces, no</h3><p>Practica con la furgoneta parada o en casa.</p></div>
+</section>
+
+<div class="velo" id="velo" hidden><div class="ventana" id="ventana" role="dialog" aria-modal="true"></div></div>
+<div class="aviso" id="aviso" role="status" hidden></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="bob" viewBox="0 0 64 84"><path d="M32 7v9" stroke="#5d7186" stroke-width="3"/><circle cx="32" cy="6" r="4" fill="#e5533d"/><rect x="12" y="38" width="40" height="32" rx="7" fill="#2f6fb8"/><path d="M12 45a7 7 0 0 1 7-7h5v32h-5a7 7 0 0 1-7-7z" fill="#4b8dd6"/><rect x="18" y="69" width="10" height="11" rx="3" fill="#5d7186"/><rect x="36" y="69" width="10" height="11" rx="3" fill="#5d7186"/><rect x="9" y="15" width="46" height="27" rx="9" fill="#dfe8f1"/><path d="M9 24a9 9 0 0 1 9-9h5v27h-5a9 9 0 0 1-9-9z" fill="#f6fafd"/><rect x="15" y="20" width="34" height="16" rx="7" fill="#17324f"/><circle cx="25" cy="27" r="3.500" fill="#7cf0c3"/><circle cx="39" cy="27" r="3.500" fill="#7cf0c3"/><path d="M27 32q5 3 10 0" stroke="#7cf0c3" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M8 13q24-13 48 0v4H8z" fill="#e5533d"/><path d="M8 17h48l4 3H8z" fill="#a83526"/><rect x="18" y="48" width="28" height="21" rx="2" fill="#d79d58"/><path d="M29 48h6v21h-6z" fill="#fff0cf"/><rect x="7" y="50" width="14" height="8" rx="4" fill="#dfe8f1"/><rect x="43" y="50" width="14" height="8" rx="4" fill="#dfe8f1"/></symbol></svg>
+<script src="users.js"></script>
+<script src="drive.js"></script>
+<script src="curso-datos.js"></script>
+<script src="curso-mems.js"></script>
+<script src="datos.js"></script>
+<script src="portada.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

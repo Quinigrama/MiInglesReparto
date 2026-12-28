@@ -1,0 +1,24 @@
+/* Mi Inglés de Reparto · viste el Jardín, el Oído y el Curso con los colores de la portada. Se carga después de los estilos de cada página. */
+:root:root:root{--bg:#12305a;--surface:#1a4070;--ink:#fffdf5;--muted:#c2d0e6;--line:#3f659a;--accent:#f2c14e;--accent-soft:#35506f;--s:#a8801f;
+  --rec:#ff9a86;--ok:#7bd389;--ok-soft:#1d5647;--bad-soft:#6b2f38;--warn:#ffcf6b;--warn-soft:#4d4630;--es:#ffc48f;--es-soft:#4b3d3c;--asoc:#bcd3ff;--asoc-soft:#24508a;
+  --card:#2a5488;--card-line:#4672ab;--leaf:#7bd389;--sun:#f2c14e;color-scheme:dark;
+  --display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--body:var(--display)}
+:root:has(body.jardin){--accent:#7bd389!important;--s:#3f9450!important}
+:root:has(body.oido){--accent:#7cc8f5!important;--s:#3a86b5!important}
+:root:has(body.curso){--accent:#ff9d7a!important;--s:#c25f3c!important}
+html{background:#0f2b52}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 0,#2f6fb8 0%,#1c4a82 45%,#0f2b52 100%) no-repeat #0f2b52;background-size:100% 100vh;font-size:16px}
+header .links{align-items:center;gap:10px;margin-bottom:6px}
+header .links a{font:700 16px/1.2 var(--body);color:var(--ink);text-decoration:none;background:rgba(255,255,255,.16);border-radius:14px;padding:11px 14px;min-height:44px}
+header .links a:first-child{margin-right:auto}
+header h1{color:var(--accent);text-shadow:0 3px 0 rgba(0,0,0,.35)}
+header p{color:var(--ink);opacity:.88}
+button,.btn{min-height:40px;border-radius:14px}
+.primary{color:#12243c;font-weight:800;box-shadow:0 4px 0 var(--s)}
+.primary:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--s)}
+.bigbtn{font-size:17px;font-weight:800}
+.recbtn{background:#d13f2b;border-color:#d13f2b}
+.okbtn,.opts button.ok{color:#073b12}
+.hero b{color:var(--accent)}
+a.btn{color:var(--ink)}
+:focus-visible{outline-color:#fff!important}

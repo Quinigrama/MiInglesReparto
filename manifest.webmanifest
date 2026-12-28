@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "Mi Inglés de Reparto",
+  "short_name": "Mi Inglés",
+  "description": "Inglés para repartidores: palabras, oído y pronunciación.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f2b52",
+  "theme_color": "#1c4a82",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "El Jardín de Palabras", "short_name": "Jardín", "url": "./jardin.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Entrena el oído", "short_name": "Oído", "url": "./oido.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Tu voz y la máquina", "short_name": "Tu voz", "url": "./curso.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
