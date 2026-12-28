@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#174a2e">
+<title>La lección del día · Mi Inglés de Reparto</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="stylesheet" href="estilo.css">
+<style>
+section{display:grid;gap:14px;align-content:start}
+.barra{margin:0}.barra h2{font-size:21px;overflow:hidden;text-overflow:ellipsis}
+.pasos5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.pasos5 button{background:rgba(255,255,255,.14);padding:9px 2px 7px;font-size:13px;font-weight:700;line-height:1.25;min-height:58px}
+.pasos5 button b{display:block;font-size:20px;line-height:1.2}
+.pasos5 button.ok{background:#7bd389;color:#073b12}.pasos5 button[aria-current=step]{background:var(--oro);color:#3b2a00}
+.tit h1{font-size:30px;line-height:1.1;text-shadow:0 2px 0 rgba(0,0,0,.35)}.tit p{margin:6px 0 0;color:var(--muted)}
+.guia{margin:0;font-size:17px}
+.escena{background:var(--panel);border-radius:16px;padding:24px 14px;display:grid;gap:12px;justify-items:center;text-align:center}
+.escena .cara{width:96px;height:96px;border-radius:50%;background:var(--crema);display:grid;place-items:center;font-size:46px;font-weight:900;color:#1d5a37;overflow:hidden}
+.escena .cara svg{width:70px;height:88px;margin-top:6px}.escena.suena .cara{box-shadow:0 0 0 5px var(--oro)}
+.escena .barra-p{width:100%}.quien{font-weight:800;font-size:20px;min-height:1.35em}
+.dial{display:grid;gap:8px}
+.lin{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;background:var(--panel);border-radius:14px;padding:10px 12px 10px 8px;border:2px solid transparent}
+.lin.ya{border-color:var(--oro)}
+.lin>button{width:44px;height:44px;background:rgba(255,255,255,.14);font-size:19px;padding:0}
+.lin small{color:var(--oro);font-weight:700;font-size:14px}.lin p{margin:0}.en{font-size:20px;font-weight:700;line-height:1.4}.es{color:#ffd3a8;font-size:17px;margin-top:3px!important}
+.pal{background:none;border-radius:4px;border-bottom:3px solid #7bd389;padding:0;font:inherit;display:inline;line-height:1.2}
+.tarjeta{background:var(--panel);border-radius:16px;padding:22px 16px;display:grid;gap:12px;text-align:center;align-content:center;min-height:210px}
+.tarjeta .en{font-size:25px}.tarjeta .es{font-size:21px;font-weight:700;color:var(--txt)}.tarjeta .turno{font-size:19px;font-weight:800;color:var(--oro);min-height:1.4em;margin:0}
+.pausa{height:10px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}.pausa i{display:block;height:100%;width:0;background:var(--oro)}
+.nt{background:var(--panel);border-radius:14px;padding:14px;margin:0;font-size:18px;line-height:1.45}.nt i{color:var(--oro);font-style:normal;font-weight:800}
+.grande{width:100%;display:block;text-align:center}.secund{width:100%}
+.dos{align-items:stretch}.no{background:#ffb39c;color:#4a1507;--s:#b9583a}
+.mem2 .sc{font-size:52px;line-height:1.15}.mem2 .fig{color:#9be8a8;font-weight:700}.mem2 b.k{color:var(--oro);text-decoration:underline;text-underline-offset:4px}
+.dias{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.dias button{background:rgba(255,255,255,.12);min-height:48px;font-weight:800}.dias .ok{background:#7bd389;color:#073b12}.dias .hoy{background:var(--oro);color:#3b2a00}
+</style>
+</head>
+<body>
+<section>
+  <div class="barra"><a class="boton volver" href="index.html" id="atras">← Inicio</a><h2 id="cab"></h2><button class="volver" id="bDias">Días</button></div>
+  <div id="caja" style="display:grid;gap:14px"></div>
+</section>
+<div class="velo" id="velo" hidden><div class="ventana" id="ventana" role="dialog" aria-modal="true"></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="bob" viewBox="0 0 64 84"><path d="M32 7v9" stroke="#5d7186" stroke-width="3"/><circle cx="32" cy="6" r="4" fill="#e5533d"/><rect x="12" y="38" width="40" height="32" rx="7" fill="#2f6fb8"/><path d="M12 45a7 7 0 0 1 7-7h5v32h-5a7 7 0 0 1-7-7z" fill="#4b8dd6"/><rect x="18" y="69" width="10" height="11" rx="3" fill="#5d7186"/><rect x="36" y="69" width="10" height="11" rx="3" fill="#5d7186"/><rect x="9" y="15" width="46" height="27" rx="9" fill="#dfe8f1"/><path d="M9 24a9 9 0 0 1 9-9h5v27h-5a9 9 0 0 1-9-9z" fill="#f6fafd"/><rect x="15" y="20" width="34" height="16" rx="7" fill="#17324f"/><circle cx="25" cy="27" r="3.500" fill="#7cf0c3"/><circle cx="39" cy="27" r="3.500" fill="#7cf0c3"/><path d="M27 32q5 3 10 0" stroke="#7cf0c3" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M8 13q24-13 48 0v4H8z" fill="#e5533d"/><path d="M8 17h48l4 3H8z" fill="#a83526"/><rect x="18" y="48" width="28" height="21" rx="2" fill="#d79d58"/><path d="M29 48h6v21h-6z" fill="#fff0cf"/><rect x="7" y="50" width="14" height="8" rx="4" fill="#dfe8f1"/><rect x="43" y="50" width="14" height="8" rx="4" fill="#dfe8f1"/></symbol></svg>
+<script src="users.js"></script>
+<script src="drive.js"></script>
+<script src="curso-datos.js"></script>
+<script src="curso-mems.js"></script>
+<script src="datos.js"></script>
+<script src="leccion.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

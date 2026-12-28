@@ -1,6 +1,6 @@
 /* Mi Inglés de Reparto · sincronización con Google Drive.
    Usa la misma carpeta «MiVoz» y los mismos archivos que Mi Voz, para que el progreso sea uno solo:
-     MiVoz/jardin-<usuario>.json · oido-<usuario>.json · curso-<usuario>.json · logros-<usuario>.json
+     MiVoz/jardin-<usuario>.json · oido-<usuario>.json · curso-<usuario>.json · leccion-<usuario>.json · logros-<usuario>.json
    Cada sección sincroniza lo suyo y la portada lo sincroniza todo (mount acepta una lista).
    El permiso que se pide (drive.file) solo deja ver los archivos que crea la app, nada más de tu Drive. */
 (() => {

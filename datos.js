@@ -1,4 +1,4 @@
-/* Mi Inglés de Reparto · lee y junta el progreso de las tres secciones para la portada, las medallas y Google Drive.
+/* Mi Inglés de Reparto · lee y junta el progreso de las secciones para la portada, las medallas y Google Drive.
    Los nombres (jardin-palabras, oido-datos, curso-mi-voz) son los de Mi Voz: no cambiarlos o se perdería el progreso. */
 (() => {
 const U = window.MiVozUsers, C = window.CURSO, TX = window.TEXTOS;
@@ -19,13 +19,13 @@ const files = async (dbp, st) => { const o = {}; for (const k of await tx(dbp, s
 const W = C.flatMap(d => d.palabras.map(p => ({ en: p[0], es: p[2], dia: d.dia }))), HAY = new Set(W.map(w => w.en));
 const SRC = []; C.forEach(d => { SRC.push({ k: d.dia + (d.v ? 'v' + d.v : ''), n: 'Día ' + d.dia }); const t = TX.find(x => x.leccion === d.leccion); if (t && d.dia % 5 === 0) SRC.push({ k: 'L' + t.leccion, n: 'Texto ' + t.leccion }); });
 const LINES = new Set(C.flatMap(d => d.dialogo.map((_, i) => d.dia + (d.v ? 'v' + d.v : '') + '-' + i)).concat(TX.flatMap(t => t.frases.map((_, i) => 'L' + t.leccion + '-' + i))));
-const G0 = () => ({ pts: 0, racha: 0, dia: 0, rec: 0 }), S0 = () => ({ D: {}, F: {}, A: {}, T: { dia: 0, s: 0, racha: 0 } }), L0 = () => ({ m: {}, d: [] });
-const D = { P: {}, MY: {}, G: G0(), S: S0(), best: {}, nAudio: 0, L: L0() };
+const G0 = () => ({ pts: 0, racha: 0, dia: 0, rec: 0 }), S0 = () => ({ D: {}, F: {}, A: {}, T: { dia: 0, s: 0, racha: 0 } }), L0 = () => ({ m: {}, d: [] }), X0 = () => ({ h: {}, o: {} });
+const D = { P: {}, MY: {}, G: G0(), S: S0(), best: {}, nAudio: 0, L: L0(), X: X0() };
 async function load(){
   const j = await tx(JD(), 'kv', 'readonly', s => s.get('todo')) || {}; D.P = j.P || {}; D.MY = j.MY || {}; D.G = { ...G0(), ...j.G };
   D.S = { ...S0(), ...LS.get('oido-datos', {}) };
   D.best = await tx(CD(), 'kv', 'readonly', s => s.get('best')) || {}; D.nAudio = await tx(CD(), 'audio', 'readonly', s => s.count()) || 0;
-  D.L = { ...L0(), ...LS.get('reparto-logros', {}) };
+  D.L = { ...L0(), ...LS.get('reparto-logros', {}) }; D.X = { ...X0(), ...LS.get('leccion-datos', {}) };
   return D;
 }
 
@@ -58,12 +58,21 @@ const PAG = {
       const ya = new Set(await tx(CD(), 'audio', 'readonly', s => s.getAllKeys()) || []); let n = 0;
       for (const [k, u] of Object.entries(d.audio || {})) if (!ya.has(k) && /^data:audio\//.test(u)){ const b = await (await fetch(u)).blob(); await tx(CD(), 'audio', 'readwrite', s => s.put(b, k)); n++; }
       await tx(CD(), 'kv', 'readwrite', s => s.put(D.best, 'best')); D.nAudio = ya.size + n; return n; } },
+  /* X.h[día] = cuándo se hizo la lección por última vez · X.o[día] = { t: cuándo, n: frases que salieron } en la segunda ola */
+  leccion: { app: 'leccion-reparto', que: 'lecciones', count: () => Object.keys(D.X.h).length + Object.keys(D.X.o).length,
+    async out(){ return { app: 'leccion-reparto', v: 1, ...D.X }; },
+    async in(d, how){
+      if (how === 'replace') D.X = X0(); const X = D.X, vale = k => C.some(x => x.dia === +k); let n = 0;
+      Object.entries(d.h || {}).forEach(([k, t]) => { if (vale(k) && num(t) > (X.h[k] || 0)){ X.h[k] = num(t); n++; } });
+      Object.entries(d.o || {}).forEach(([k, v]) => { if (vale(k) && v && num(v.t) > ((X.o[k] || {}).t || 0)) X.o[k] = { t: num(v.t), n: num(v.n) }; });
+      LS.set('leccion-datos', X); return n; } },
   logros: { app: 'logros-reparto', que: 'medallas', count: () => Object.keys(D.L.m).length + D.L.d.length,
     async out(){ return { app: 'logros-reparto', v: 1, ...D.L }; },
     async in(d){                       // las medallas nunca se quitan: siempre se juntan
       let n = 0; Object.entries(d.m || {}).forEach(([k, v]) => { if (!D.L.m[k]) n++; D.L.m[k] = Math.min(num(v) || 1e9, D.L.m[k] || 1e9); });
       D.L.d = [...new Set(D.L.d.concat((d.d || []).map(num)))].filter(Boolean).sort((a, b) => a - b); LS.set('reparto-logros', D.L); return n; } }
 };
+const saveX = () => { LS.set('leccion-datos', D.X); U.changed('leccion'); };
 const saveL = () => { LS.set('reparto-logros', D.L); U.changed('logros'); };
 async function put(name, d, how){ const p = PAG[name]; if (!d || d.app !== p.app) throw new Error('bad'); const n = await p.in(d, how); U.changed(name); return n; }
 const drive = done => Object.entries(PAG).map(([name, p]) => ({ name, ext: 'json', mime: 'application/json', what: 'tu progreso, tus grabaciones y tus medallas', count: p.count,
@@ -76,5 +85,11 @@ async function restore(d){
   await load(); if (d && d.app === 'mi-ingles-reparto'){ for (const k in PAG) if (d[k]) await put(k, d[k], 'merge'); return 'todo'; }
   const k = Object.keys(PAG).find(k => d && d.app === PAG[k].app); if (!k) throw new Error('bad'); await put(k, d, 'merge'); return k;
 }
-window.Datos = { D, W, SRC, C, load, saveL, drive, backup, restore, today, dayOf, get: LS.get };
+/* Qué lección toca: la siguiente a la última hecha; si aún no has hecho ninguna, el último día que tienes plantado en el Jardín */
+function leccionHoy(){ const h = D.X.h, u = Math.max(0, ...Object.keys(h).map(Number)); if (u) return (C.find(x => x.dia > u && !h[x.dia]) || C.find(x => !h[x.dia]) || C[C.length - 1]).dia;
+  const w = W.find(w => !((D.P[w.en] || {}).h >= 4)); return w ? Math.max(1, w.dia - 1) : 1; }
+/* Segunda ola: al llegar a la lección 50 vuelve la 1, con la 51 la 2… Devuelve el primer día pendiente, o 0. Con el curso acabado se abren todas. */
+const OLA = 50;
+function olaHoy(){ const u = Math.max(0, ...Object.keys(D.X.h).map(Number)), fin = C[C.length - 1].dia, tope = u >= fin ? fin : u - OLA + 1; for (let k = 1; k <= tope; k++) if (!D.X.o[k]) return k; return 0; }
+window.Datos = { leccionHoy, olaHoy, OLA, saveX, D, W, SRC, C, load, saveL, drive, backup, restore, today, dayOf, get: LS.get };
 })();

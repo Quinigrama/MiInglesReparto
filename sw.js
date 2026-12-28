@@ -1,7 +1,7 @@
 /* Mi Inglés de Reparto: guarda la app para abrirla rápido y sin conexión. Primero internet (última versión); sin conexión, la copia.
    Solo borra SUS cachés viejas («mi-ingles-…»): en quinigrama.github.io hay más apps y comparten almacén. */
-const PRE = 'mi-ingles-', CACHE = PRE + 'v2';
-const SHELL = ['./', 'index.html', 'jardin.html', 'oido.html', 'curso.html', 'estilo.css', 'tema.css', 'curso-datos.js', 'curso-mems.js', 'users.js', 'drive.js', 'datos.js', 'portada.js', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png'];
+const PRE = 'mi-ingles-', CACHE = PRE + 'v3';
+const SHELL = ['./', 'index.html', 'jardin.html', 'leccion.html', 'oido.html', 'curso.html', 'estilo.css', 'tema.css', 'curso-datos.js', 'curso-mems.js', 'users.js', 'drive.js', 'datos.js', 'portada.js', 'leccion.js', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(PRE) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

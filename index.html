@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mi Inglés de Reparto</title>
-<meta name="claude:search" content="Mi Inglés de Reparto: curso de inglés para repartidores que hablan español. Portada verde tapete con fichas y botones dorados que lleva a tres secciones (Jardín de Palabras, Entrena el oído, Tu voz y la máquina), con medallas, racha y copia en Google Drive.">
+<meta name="claude:search" content="Mi Inglés de Reparto: curso de inglés para repartidores que hablan español. Portada verde tapete con fichas y botones dorados que lleva a cuatro secciones (Jardín de Palabras, Lección del día, Entrena el oído, Tu voz y la máquina), con medallas, racha y copia en Google Drive.">
 <meta name="description" content="Inglés para repartidores: aprende palabras, entrena el oído y practica la pronunciación con diálogos del reparto.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#174a2e">
@@ -34,6 +34,7 @@
   </div>
   <a class="boton grande online" id="ir" href="jardin.html">▶ Empezar la ruta</a>
   <a class="boton grande" id="p1" href="jardin.html">🌱 Jardín de Palabras<small>…</small></a>
+  <a class="boton grande" id="p4" href="leccion.html">📖 Lección del día<small>…</small></a>
   <a class="boton grande" id="p2" href="oido.html">🎧 Entrena el oído<small>…</small></a>
   <a class="boton grande" id="p3" href="curso.html">🎙️ Tu voz y la máquina<small>…</small></a>
   <a class="boton secund" href="#logros">🏅 Mis logros</a>
@@ -52,7 +53,7 @@
   <div class="barra"><a class="boton volver" href="#inicio">← Volver</a><h2>⚙️ Ajustes</h2></div>
   <div class="grupo"><h3>Quién aprende</h3><div id="userBox"></div></div>
   <div class="grupo"><h3>Guardar en Google Drive</h3><div id="driveBox"></div></div>
-  <div class="grupo"><h3>Copia de seguridad</h3><p class="nota">Un solo archivo con las tres secciones y tus medallas. También puedes importar las copias que hiciste en Mi Voz.</p>
+  <div class="grupo"><h3>Copia de seguridad</h3><p class="nota">Un solo archivo con todas las secciones y tus medallas. También puedes importar las copias que hiciste en Mi Voz.</p>
     <div class="fila"><button class="secund" id="bkDown">⇩ Guardar copia</button><button class="secund" id="bkBtn">⇪ Importar copia</button><input type="file" id="bkIn" accept=".json,application/json" class="escondido" tabindex="-1" aria-label="Archivo de la copia"></div>
     <p class="status" id="bkSt" role="status"></p></div>
   <p class="nota">El acento, la velocidad y el ruido de calle se cambian dentro de cada sección.</p>
@@ -62,9 +63,11 @@
   <div class="barra"><a class="boton volver" href="#inicio">← Volver</a><h2>📖 Cómo se usa</h2></div>
   <div class="grupo"><h3>Tu ruta de cada día</h3><ol>
     <li><b>🌱 Jardín de Palabras.</b> Riega las palabras que lo pidan y planta las nuevas. Cuenta para hoy cuando has practicado y no queda nada por regar.</li>
+    <li><b>📖 Lección del día.</b> Escuchas un diálogo, lo lees con su traducción, lo repites, ves tres notas y dices tres frases. Cuenta para hoy al terminar una lección.</li>
     <li><b>🎧 Entrena el oído.</b> Escucha los diálogos sin texto. Cuenta para hoy a los 10 minutos.</li>
     <li><b>🎙️ Tu voz y la máquina.</b> Di las frases en voz alta y compáralas. Cuenta para hoy a las 5 frases.</li></ol>
     <p>No hace falta seguir el orden: entra donde quieras.</p></div>
+  <div class="grupo"><h3>🌊 La segunda ola</h3><p>Desde la lección 50, al terminar cada lección vuelve un diálogo antiguo, empezando por el día 1. Esta vez ves el español y lo dices tú en inglés. Si quieres probarla antes, entra en la lección y toca «Días».</p></div>
   <div class="grupo"><h3>Rango y medallas</h3><p>El rango sube con las palabras plantadas. Las medallas ganadas no se pierden, aunque una palabra se te olvide y tengas que volver a plantarla.</p></div>
   <div class="grupo"><h3>Dónde se guarda</h3><p>Todo queda en este navegador. Si conectas Google Drive, también en tu Drive, y así lo tienes igual en el móvil y en el ordenador.</p></div>
   <div class="grupo"><h3>Mientras conduces, no</h3><p>Practica con la furgoneta parada o en casa.</p></div>

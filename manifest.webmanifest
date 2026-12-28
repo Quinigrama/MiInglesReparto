@@ -17,6 +17,7 @@
   ],
   "shortcuts": [
     { "name": "El Jardín de Palabras", "short_name": "Jardín", "url": "./jardin.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Lección del día", "short_name": "Lección", "url": "./leccion.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Entrena el oído", "short_name": "Oído", "url": "./oido.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Tu voz y la máquina", "short_name": "Tu voz", "url": "./curso.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]

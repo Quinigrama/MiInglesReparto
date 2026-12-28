@@ -25,10 +25,10 @@ function calc(){
   const days = Object.values(D.best).map(b => b.t ? dayOf(new Date(b.t)) : 0), h = D.hoyC || {}; x.hoyFrases = Math.max(h.dia === t ? h.n : 0, days.filter(d => d === t).length);
   /* Días de práctica: se juntan los de las tres secciones */
   const set = new Set(L.d), add = (dia, r) => { for (let i = 0; i < Math.max(1, r); i++) if (dia > 0) set.add(dia - i); };
-  add(D.G.dia, D.G.racha); add(S.T.dia, S.T.racha); days.forEach(d => add(d, 1)); if (h.dia) add(h.dia, 1);
+  add(D.G.dia, D.G.racha); add(S.T.dia, S.T.racha); Object.values(D.X.h).forEach(d => add(d, 1)); Object.values(D.X.o).forEach(o => add(o.t, 1)); days.forEach(d => add(d, 1)); if (h.dia) add(h.dia, 1);
   x.dias = [...set].filter(d => d > 0).sort((a, b) => a - b); x.racha = 0; for (let d = set.has(t) ? t : t - 1; set.has(d); d--) x.racha++;
   x.maxRacha = 0; let r = 0; x.dias.forEach((d, i) => { r = d - x.dias[i - 1] === 1 ? r + 1 : 1; x.maxRacha = Math.max(x.maxRacha, r); });
-  x.h1 = D.G.dia === t && !x.dry; x.h2 = x.min >= 10; x.h3 = x.hoyFrases >= 5; x.ruta = x.h1 && x.h2 && x.h3 ? 1 : 0;
+  x.h1 = D.G.dia === t && !x.dry; x.h2 = x.min >= 10; x.h3 = x.hoyFrases >= 5; x.h4 = Object.values(D.X.h).includes(t) || Object.values(D.X.o).some(o => o.t === t); x.lecc = Object.keys(D.X.h).length; x.olas = Object.keys(D.X.o).length; x.ruta = x.h1 && x.h2 && x.h3 && x.h4 ? 1 : 0;
   return x;
 }
 const RANGOS = [[0, 'En prácticas'], [50, 'Repartidor novato'], [150, 'Repartidor de barrio'], [300, 'Conductor de furgoneta'], [450, 'Jefe de ruta'], [600, 'Repartidor internacional']];
@@ -36,9 +36,10 @@ const RANGOS = [[0, 'En prácticas'], [50, 'Repartidor novato'], [150, 'Repartid
 /* ---------- Medallas: [clave, dibujo, nombre, cómo se gana, valor, meta] ---------- */
 const TODAS = W.length, MED = [
   ['🌱 El Jardín', [['p10', '🌱', 'Primeros brotes', 'Planta 10 palabras.', 'plant', 10], ['p50', '📦', 'Primera saca', 'Planta 50 palabras.', 'plant', 50], ['p150', '🚚', 'Furgoneta llena', 'Planta 150 palabras.', 'plant', 150], ['p300', '🏢', 'Almacén propio', 'Planta 300 palabras.', 'plant', 300], ['p650', '👑', 'Jardín completo', 'Planta 650 palabras.', 'plant', 650], ['t25', '🌳', 'Bosque', 'Ten 25 palabras hechas árbol: son las que ya te sabes.', 'trees', 25], ['c100', '⚡', 'Entrega exprés', 'Haz 100 puntos en la carrera de 60 segundos.', 'carrera', 100]]],
+  ['📖 La lección', [['l1', '📖', 'Primera página', 'Termina tu primera lección.', 'lecc', 1], ['l10', '📚', 'Buen lector', 'Termina 10 lecciones.', 'lecc', 10], ['l30', '🎒', 'Medio curso', 'Termina 30 lecciones.', 'lecc', 30], ['w1', '🌊', 'Primera ola', 'Di un diálogo antiguo en inglés, en la segunda ola.', 'olas', 1], ['w15', '🏄', 'Surfista', 'Haz 15 diálogos de la segunda ola.', 'olas', 15]]],
   ['🎧 El oído', [['o1', '👂', 'Oído abierto', 'Supera tu primer diálogo sin texto.', 'oido', 1], ['o10', '📻', 'Buena antena', 'Supera 10 diálogos o textos.', 'oido', 10], ['o30', '🦇', 'Oído de murciélago', 'Supera 30 diálogos o textos.', 'oido', 30], ['r5', '🏃', 'A toda prisa', 'Supera 5 diálogos en velocidad rápida.', 'rapida', 5], ['a3', '🌍', 'Vuelta al mundo', 'Acierta un 80 % o más en 3 acentos distintos (con 8 frases en cada uno).', 'acentos', 3]]],
   ['🎙️ Tu voz', [['f10', '🎙️', 'Probando, probando', 'Di bien 10 frases (80 % o más).', 'frases', 10], ['f100', '🗣️', 'Se te entiende', 'Di bien 100 frases.', 'frases', 100], ['f500', '🎤', 'Voz de estrella', 'Di bien 500 frases.', 'frases', 500], ['d1', '🎬', 'Primer papel', 'Di bien un diálogo entero.', 'dialogos', 1], ['d10', '🏆', 'Actor principal', 'Di bien 10 diálogos enteros.', 'dialogos', 10]]],
-  ['🔥 La constancia', [['s3', '🔥', 'Tres seguidos', 'Practica 3 días seguidos.', 'maxRacha', 3], ['s7', '📅', 'Semana entera', 'Practica 7 días seguidos.', 'maxRacha', 7], ['s30', '💎', 'Mes redondo', 'Practica 30 días seguidos.', 'maxRacha', 30], ['ruta', '🗺️', 'Ruta completa', 'Haz las tres paradas en un mismo día.', 'ruta', 1]]]
+  ['🔥 La constancia', [['s3', '🔥', 'Tres seguidos', 'Practica 3 días seguidos.', 'maxRacha', 3], ['s7', '📅', 'Semana entera', 'Practica 7 días seguidos.', 'maxRacha', 7], ['s30', '💎', 'Mes redondo', 'Practica 30 días seguidos.', 'maxRacha', 30], ['ruta', '🗺️', 'Ruta completa', 'Haz las cuatro paradas en un mismo día.', 'ruta', 1]]]
 ], LISTA = MED.flatMap(g => g[1]);
 
 /* ---------- Ventana y aviso ---------- */
@@ -62,8 +63,9 @@ async function pinta(){
   $('cR').textContent = fmt(x.racha); $('cRt').textContent = x.racha === 1 ? 'día' : 'días'; $('cP').textContent = fmt(x.plant); $('cPt').textContent = 'de ' + fmt(TODAS); const nm = LISTA.filter(m => L.m[m[0]]).length; $('cM').textContent = nm; $('cMt').textContent = 'de ' + LISTA.length;
   const s1 = x.dry ? 'Regar ' + pl(x.dry, 'palabra', 'palabras') : x.nextDay ? 'Plantar palabras del día ' + x.nextDay : 'Todo plantado', s2 = x.oNext ? 'Siguiente: ' + x.oNext.n : 'Todo superado', s3 = x.cNext ? 'Siguiente: Día ' + x.cNext.dia : 'Todo dicho';
   paso('p1', x.h1, s1); paso('p2', x.h2, s2, x.min + '/10 min'); paso('p3', x.h3, s3, Math.min(x.hoyFrases, 5) + '/5 frases');
+  { const n = window.Datos.leccionHoy(), l = C.find(c => c.dia === n), ola = window.Datos.olaHoy(); paso('p4', x.h4, D.X.h[n] && ola ? '🌊 Segunda ola: día ' + ola : 'Día ' + n + ' · ' + l.titulo); }
   $('p3').href = 'curso.html' + (x.cNext ? '?dia=' + x.cNext.dia : '');
-  const g = !x.h1 ? ['▶ ' + (D.G.dia || x.plant ? 'Seguir la ruta' : 'Empezar la ruta'), $('p1').href] : !x.h2 ? ['▶ Siguiente parada: el oído', $('p2').href] : !x.h3 ? ['▶ Última parada: tu voz', $('p3').href] : ['🎉 ¡Ruta de hoy completa!', '#logros'];
+  const g = !x.h1 ? ['▶ ' + (D.G.dia || x.plant ? 'Seguir la ruta' : 'Empezar la ruta'), $('p1').href] : !x.h4 ? ['▶ Siguiente parada: la lección', $('p4').href] : !x.h2 ? ['▶ Siguiente parada: el oído', $('p2').href] : !x.h3 ? ['▶ Última parada: tu voz', $('p3').href] : ['🎉 ¡Ruta de hoy completa!', '#logros'];
   $('ir').textContent = g[0]; $('ir').href = g[1];
   $('mTot').textContent = nm + ' de ' + LISTA.length;
   $('mCaja').innerHTML = MED.map(([tit, l]) => '<div class="grupo"><h3><span>' + tit + '</span><span>' + l.filter(m => L.m[m[0]]).length + '/' + l.length + '</span></h3><div class="medallas">' + l.map(m => { const si = L.m[m[0]], v = Math.min(x[m[4]], m[5]);
@@ -83,7 +85,7 @@ document.querySelectorAll('.ficha').forEach(b => b.onclick = () => {
 /* ---------- Ajustes ---------- */
 U.mount($('userBox')); $('yo').textContent = U.user().name;
 const st = (m, k) => { $('bkSt').textContent = m; $('bkSt').className = 'status ' + (k || ''); };
-$('bkDown').onclick = async () => { st('Preparando la copia…'); const a = document.createElement('a'); a.href = URL.createObjectURL(await window.Datos.backup()); const d = new Date(); a.download = 'mi-ingles-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, 0) + '-' + String(d.getDate()).padStart(2, 0) + '.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); ['jardin', 'oido', 'curso', 'logros'].forEach(U.backedUp); st('Copia guardada con las tres secciones y tus medallas.', 'ok'); };
+$('bkDown').onclick = async () => { st('Preparando la copia…'); const a = document.createElement('a'); a.href = URL.createObjectURL(await window.Datos.backup()); const d = new Date(); a.download = 'mi-ingles-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, 0) + '-' + String(d.getDate()).padStart(2, 0) + '.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); ['jardin', 'oido', 'curso', 'leccion', 'logros'].forEach(U.backedUp); st('Copia guardada con todas las secciones y tus medallas.', 'ok'); };
 $('bkBtn').onclick = () => $('bkIn').click();
 $('bkIn').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; st('Leyendo la copia…'); try { await window.Datos.restore(JSON.parse(await f.text())); st('Copia importada. No se ha borrado nada de lo que ya tenías.', 'ok'); pinta(); } catch(err){ st('Ese archivo no es una copia de esta app.', 'err'); } };
 
