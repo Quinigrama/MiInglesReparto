@@ -67,11 +67,22 @@ async function pinta(){
   $('p3').href = 'curso.html' + (x.cNext ? '?dia=' + x.cNext.dia : '');
   const g = !x.h1 ? ['▶ ' + (D.G.dia || x.plant ? 'Seguir la ruta' : 'Empezar la ruta'), $('p1').href] : !x.h4 ? ['▶ Siguiente parada: la lección', $('p4').href] : !x.h2 ? ['▶ Siguiente parada: el oído', $('p2').href] : !x.h3 ? ['▶ Última parada: tu voz', $('p3').href] : ['🎉 ¡Ruta de hoy completa!', '#logros'];
   $('ir').textContent = g[0]; $('ir').href = g[1];
+  tiempo();
   $('mTot').textContent = nm + ' de ' + LISTA.length;
   $('mCaja').innerHTML = MED.map(([tit, l]) => '<div class="grupo"><h3><span>' + tit + '</span><span>' + l.filter(m => L.m[m[0]]).length + '/' + l.length + '</span></h3><div class="medallas">' + l.map(m => { const si = L.m[m[0]], v = Math.min(x[m[4]], m[5]);
     return '<button class="med' + (si ? ' si' : '') + '" data-m="' + m[0] + '"><i aria-hidden="true">' + m[1] + '</i><span>' + m[2] + '</span>' + (si ? '<small>Conseguida</small>' : '<div class="barra-p"><i style="all:unset;display:block;height:100%;background:#7bd389;width:' + 100 * v / m[5] + '%"></i></div><small>' + fmt(v) + ' de ' + fmt(m[5]) + '</small>') + '</button>'; }).join('') + '</div></div>').join('');
   copia();
   if (nuevas.length) ventana('<div style="font-size:' + (nuevas.length > 1 ? 40 : 56) + 'px;line-height:1.1" aria-hidden="true">' + nuevas.slice(0, 5).map(m => m[1]).join(' ') + '</div><h2>' + (nuevas.length === 1 ? '¡Medalla nueva!' : '¡' + nuevas.length + ' medallas nuevas!') + '</h2><p>' + nuevas.map(m => '<b>' + m[2] + '</b>').join(' · ') + '</p>');
+}
+/* ---------- Tu tiempo ---------- */
+const dura = s => { const m = Math.round(s / 60), h = Math.floor(m / 60); return h ? fmt(h) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : s && !m ? '< 1 min' : m + ' min'; };
+const fecha = (d, o) => new Date(d * 864e5).toLocaleDateString('es-ES', { timeZone: 'UTC', ...o });
+function tiempo(){
+  const T = window.Datos.tiempo(), t = today(), ks = Object.keys(T.dias).map(Number), sem = [6, 5, 4, 3, 2, 1, 0].map(i => [t - i, T.dias[t - i] || 0]), top = Math.max(600, ...sem.map(s => s[1])), n = x.dias.length, ini = Math.min(...ks), prev = ks.length && n && x.dias[0] < ini;
+  $('tCaja').innerHTML = '<h3><span>⏱️ Tu tiempo</span></h3><div class="cuenta"><div><b>' + dura(T.total) + '</b>de estudio</div><div><b>' + fmt(n) + '</b>' + (n === 1 ? 'día' : 'días') + ' de práctica</div></div>' +
+    '<div class="semana" role="img" aria-label="Últimos 7 días: ' + sem.map(s => fecha(s[0], { weekday: 'long' }) + ' ' + dura(s[1])).join(', ') + '">' + sem.map(s => '<div><small>' + (s[1] ? Math.max(1, Math.round(s[1] / 60)) : '') + '</small><i style="height:' + (s[1] ? Math.max(4, 64 * s[1] / top) : 2) + 'px"' + (s[0] === t ? ' class="hoy"' : '') + '></i>' + fecha(s[0], { weekday: 'narrow' }) + '</div>').join('') + '</div><p class="nota" style="text-align:center">Minutos de los últimos 7 días</p>' +
+    (T.total ? '<details><summary>Por secciones</summary>' + ['🌱 Jardín', '📖 Lección', '🎧 Oído', '🎙️ Tu voz'].map((s, i) => '<div class="secc"><span>' + s + '</span><b>' + dura(T.sec[i]) + '</b></div>').join('') + (ks.length > 1 ? '<div class="secc"><span>Media por día estudiado</span><b>' + dura(T.total / ks.length) + '</b></div>' : '') + '</details>' : '') +
+    (n ? '<p class="nota">Practicas desde el ' + fecha(x.dias[0], { day: 'numeric', month: 'long', year: 'numeric' }) + '.' + (prev ? ' Las horas se cuentan desde el ' + fecha(ini, { day: 'numeric', month: 'long' }) + '.' : '') + '</p>' : '');
 }
 $('mCaja').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; const m = LISTA.find(m => m[0] === b.dataset.m), d = D.L.m[m[0]];
   ventana('<div style="font-size:52px;line-height:1.1" aria-hidden="true">' + m[1] + '</div><h2>' + m[2] + '</h2><p>' + m[3] + '</p><p class="nota">' + (d ? 'Conseguida el ' + new Date(d * 864e5).toLocaleDateString('es-ES', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }) : 'Llevas ' + fmt(Math.min(x[m[4]], m[5])) + ' de ' + fmt(m[5])) + '</p>'); };
@@ -96,7 +107,7 @@ function copia(){
 IA.mount($('iaBox'));
 U.mount($('userBox')); $('yo').textContent = U.user().name;
 const st = (m, k) => { $('bkSt').textContent = m; $('bkSt').className = 'status ' + (k || ''); };
-$('bkDown').onclick = async () => { st('Preparando la copia…'); const a = document.createElement('a'); a.href = URL.createObjectURL(await window.Datos.backup()); const d = new Date(); a.download = 'mi-ingles-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, 0) + '-' + String(d.getDate()).padStart(2, 0) + '.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); ['jardin', 'oido', 'curso', 'leccion', 'logros'].forEach(U.backedUp); copia(); st('Copia guardada con todas las secciones y tus medallas.', 'ok'); };
+$('bkDown').onclick = async () => { st('Preparando la copia…'); const a = document.createElement('a'); a.href = URL.createObjectURL(await window.Datos.backup()); const d = new Date(); a.download = 'mi-ingles-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, 0) + '-' + String(d.getDate()).padStart(2, 0) + '.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); ['jardin', 'oido', 'curso', 'leccion', 'tiempo', 'logros'].forEach(U.backedUp); copia(); st('Copia guardada con todas las secciones y tus medallas.', 'ok'); };
 $('bkBtn').onclick = () => $('bkIn').click();
 $('bkIn').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; st('Leyendo la copia…'); try { await window.Datos.restore(JSON.parse(await f.text())); st('Copia importada. No se ha borrado nada de lo que ya tenías.', 'ok'); pinta(); } catch(err){ st('Ese archivo no es una copia de esta app.', 'err'); } };
 
