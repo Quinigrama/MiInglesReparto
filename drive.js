@@ -229,18 +229,17 @@
 .mvd-chip.err{border-color:#C0392B;background:color-mix(in srgb,#C0392B 12%,var(--surface))}`;
   document.head.append(css);
   let last = { msg: '', kind: '' };
-  function say(msg, kind){ last = { msg, kind }; render(); }
+  let avisar = false;
+  function aviso(t){ const e = document.createElement('div'); e.className = 'nube-aviso'; e.setAttribute('role', 'status'); e.textContent = t; document.body.append(e); setTimeout(() => e.remove(), 3200); }
+  function say(msg, kind){ last = { msg, kind }; render(); if (avisar && msg){ avisar = false; aviso(kind === 'ok' ? '☁️ Guardado en Drive' : msg); } }
   function render(working){
     if (!view) return;
     const { box, chip } = view, on = !!LS.get(ON), who = LS.get(WHO, ''), pendingUp = on && anyChanged();
     const offline = on && !navigator.onLine, failed = on && !busy && last.kind === 'err' && hasToken();
-    /* Botón pequeño de la cabecera */
+    /* La nube de la cabecera: gris sin conectar, verde al día, dorada con algo por sincronizar, roja si hay un error */
     if (chip){
-      chip.hidden = false;
-      chip.className = 'mvd-chip ' + (busy ? '' : !on ? 'ok' : failed ? 'err' : offline || !hasToken() || pendingUp ? 'warn' : 'ok');
-      chip.textContent = busy ? '☁️ Sincronizando…' : !on ? '☁️ Conectar con Google Drive' : failed ? '☁️ Error en Drive · toca para ver'
-        : offline ? (pendingUp ? '☁️ Sin conexión · cambios pendientes' : '☁️ Sin conexión') : !hasToken() ? '☁️ Toca para sincronizar' : pendingUp ? '☁️ Cambios por subir' : '☁️ Drive al día';
-      chip.disabled = busy;
+      const [cls, txt] = busy ? ['va', 'Sincronizando con Drive…'] : !on ? ['gris', 'Drive sin conectar'] : failed ? ['err', 'Error en Drive: toca para ver'] : offline ? ['warn', 'Sin internet'] : !hasToken() ? ['warn', 'Toca para sincronizar con Drive'] : pendingUp ? ['warn', 'Cambios por subir a Drive'] : ['ok', 'Drive al día'];
+      chip.className = 'nube ' + cls; chip.title = txt; chip.setAttribute('aria-label', txt); chip.disabled = busy;
     }
     if (!box) return;
     let h = '<div class="mvd-h">☁️ Google Drive</div>';
@@ -265,7 +264,7 @@
   }
   /* page: { name, ext, mime, what, count(), build() → Promise<Blob>, apply(blob, 'replace'|'merge') → Promise<mensaje>, done() } */
   /* p también puede ser una lista de páginas (la portada). En la portada el recuadro está en Ajustes. */
-  function verCaja(){ if (!view.box) return; if (!view.box.offsetParent) location.hash = 'ajustes'; setTimeout(() => view.box.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); }
+  function verCaja(){ if (!view.box){ location.href = 'index.html#ajustes'; return; } if (!view.box.offsetParent) location.hash = 'ajustes'; setTimeout(() => view.box.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); }
   function mount(p, boxEl, chipEl){
     pages = [].concat(p); page = pages[0];
     const box = boxEl ? Object.assign(document.createElement('div'), { className: 'mvd' }) : null;
@@ -273,11 +272,14 @@
     let chip = null;
     if (chipEl){
       chip = document.createElement('button'); chip.type = 'button';
+      chip.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19a5 5 0 0 1-.6-9.96 6.5 6.5 0 0 1 12.3 1.5A4.3 4.3 0 0 1 18 19z" fill="currentColor"/></svg>';
       /* Con un error, el botón lleva al recuadro de Drive, donde se explica qué pasa. Si no, sincroniza. */
       chip.onclick = () => {
-        if (!ready){ verCaja(); return; }
-        if (LS.get(ON) && last.kind === 'err' && hasToken() && view.box){ verCaja(); return; }
-        sync({ interactive: true });
+        /* Sin conectar o con un error, lleva a Ajustes, donde se explica. Si no, sincroniza y lo dice en un aviso corto. */
+        if (!ready || !LS.get(ON)){ verCaja(); return; }
+        if (last.kind === 'err' && hasToken() && view.box){ verCaja(); return; }
+        if (!navigator.onLine){ aviso('Sin internet: se subirá al volver la conexión'); return; }
+        avisar = true; last = { msg: '', kind: '' }; sync({ interactive: true });
       };
       chipEl.append(chip);
     }

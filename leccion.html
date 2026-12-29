@@ -11,8 +11,8 @@
 <style>
 section{display:grid;gap:14px;align-content:start}
 .barra{margin:0}.barra h2{font-size:21px;overflow:hidden;text-overflow:ellipsis}
-.pasos5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.pasos5 button{background:rgba(255,255,255,.14);padding:9px 2px 7px;font-size:13px;font-weight:700;line-height:1.25;min-height:58px}
+.pasos5{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.pasos5 button{background:rgba(255,255,255,.14);padding:9px 1px 7px;font-size:12.5px;letter-spacing:-.2px;font-weight:700;line-height:1.25;min-height:58px}
 .pasos5 button b{display:block;font-size:20px;line-height:1.2}
 .pasos5 button.ok{background:#7bd389;color:#073b12}.pasos5 button[aria-current=step]{background:var(--oro);color:#3b2a00}
 .tit h1{font-size:30px;line-height:1.1;text-shadow:0 2px 0 rgba(0,0,0,.35)}.tit p{margin:6px 0 0;color:var(--muted)}
@@ -34,12 +34,16 @@ section{display:grid;gap:14px;align-content:start}
 .grande{width:100%;display:block;text-align:center}.secund{width:100%}
 .dos{align-items:stretch}.no{background:#ffb39c;color:#4a1507;--s:#b9583a}
 .mem2 .sc{font-size:52px;line-height:1.15}.mem2 .fig{color:#9be8a8;font-weight:700}.mem2 b.k{color:var(--oro);text-decoration:underline;text-underline-offset:4px}
+textarea{width:100%;font-family:inherit;font-size:18px;line-height:1.4;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:96px;resize:vertical}
+.usa{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.usa button{background:rgba(255,255,255,.14);padding:9px 15px;font-weight:800;border:2px solid transparent}.usa .ok{border-color:#7bd389;color:#9be8a8}
+.ver{background:var(--panel);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center}.ver small{color:var(--oro);font-weight:700}.ver p{margin:2px 0 0}.ver button{width:44px;height:44px;background:rgba(255,255,255,.14);padding:0}
+@media(max-width:350px){.pasos5 button{font-size:11px}}
 .dias{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.dias button{background:rgba(255,255,255,.12);min-height:48px;font-weight:800}.dias .ok{background:#7bd389;color:#073b12}.dias .hoy{background:var(--oro);color:#3b2a00}
 </style>
 </head>
 <body>
 <section>
-  <div class="barra"><a class="boton volver" href="index.html" id="atras">← Inicio</a><h2 id="cab"></h2><button class="volver" id="bDias">Días</button></div>
+  <div class="barra"><a class="boton volver" href="index.html" id="atras" aria-label="Volver al inicio">←</a><h2 id="cab"></h2><button class="volver" id="bDias">Días</button><span id="driveChip" style="display:contents"></span></div>
   <div id="caja" style="display:grid;gap:14px"></div>
 </section>
 <div class="velo" id="velo" hidden><div class="ventana" id="ventana" role="dialog" aria-modal="true"></div></div>
@@ -49,6 +53,8 @@ section{display:grid;gap:14px;align-content:start}
 <script src="curso-datos.js"></script>
 <script src="curso-mems.js"></script>
 <script src="datos.js"></script>
+<script src="curso-retos.js"></script>
+<script src="ia.js"></script>
 <script src="leccion.js"></script>
 <script src="app.js"></script>
 </body>

@@ -6,6 +6,7 @@ Inglés para repartidores: palabras, oído y pronunciación. Web instalable que 
 - `jardin.html`, `oido.html`, `curso.html` + `tema.css`: Jardín, Oído y Tu voz
 - `leccion.html`, `leccion.js`: la lección del día (estilo Assimil) y la segunda ola
 - `curso-datos.js`, `curso-mems.js`: las lecciones (se revisan con `node herramientas/revisar-curso.mjs`)
+- `curso-retos.js`: el reto de cada día · `ia.js`: Gemini, Claude o DeepSeek (la clave, solo en el navegador)
 - `datos.js`: junta el progreso de todas las secciones · `drive.js`: Google Drive · `users.js`: usuarios
 
 El progreso se guarda con los mismos nombres que en Mi Voz (repo GrabadoraVoz), así que en el mismo navegador es el mismo.

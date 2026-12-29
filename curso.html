@@ -219,11 +219,9 @@ details p{margin:8px 0 0}
 <body class="curso">
 <div class="wrap">
   <header>
-    <div class="links"><a href="index.html">← Inicio</a><a href="jardin.html">🌱 Jardín</a><a href="oido.html">🎧 Oído</a></div>
+    <div class="links"><a href="index.html">← Inicio</a><a href="jardin.html">🌱 Jardín</a><a href="oido.html">🎧 Oído</a><span id="driveChip" style="display:contents"></span></div>
     <h1>Tu voz y la máquina</h1>
     <p>Los diálogos y las frases del curso para repartidores. Escucha cada frase, grábala con tu voz, compáralas una detrás de otra y mira si se te entiende y qué puedes mejorar.</p>
-    <div class="row" style="gap:8px"><span id="userBox"></span><span id="driveChip"></span></div>
-    <div id="bkNag" hidden style="margin-top:12px"></div>
   </header>
   <div class="banner" id="micMsg" hidden></div>
 
@@ -289,18 +287,10 @@ details p{margin:8px 0 0}
     </details>
     <details class="sub" id="aiBox">
       <summary id="aiSum"></summary>
-      <p>Es la misma clave que usas en «Corregir» de Inglés en Voz Alta. Si ya la pusiste allí, no tienes que hacer nada. Si no, sácala gratis en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Claude y DeepSeek no sirven aquí porque la app no puede mandarles audio.</p>
+      <p>Oye tu grabación y te dice qué se entiende y qué mejorar. Necesita una clave gratuita de Gemini, que se pone una vez en <a href="index.html#ajustes" style="color:var(--accent)">⚙️ Ajustes</a>.</p>
       <p>Al pulsar el botón se envía a Google <b>solo la grabación de esa frase</b>. En la capa gratuita, Google puede usarla para mejorar sus productos.</p>
-      <div class="row"><input type="password" id="aiKey" class="grow" placeholder="Pega aquí tu clave de Gemini" autocomplete="off" spellcheck="false" style="flex:1 1 200px;width:auto"><button class="primary small" id="aiSave">Guardar</button></div>
     </details>
-    <div class="row">
-      <button class="small" id="bkDown">⇩ Copia de seguridad</button>
-      <label class="btn small" for="bkIn">⇪ Importar copia</label>
-      <input type="file" id="bkIn" accept=".json,application/json" class="hidden-input">
-      <span class="status" id="bkStatus"></span>
-    </div>
-    <p class="note">Tus grabaciones se guardan solo en este navegador. La copia las incluye.</p>
-    <div id="driveBox"></div>
+    <p class="note">Usuario, copias de seguridad y Google Drive: en <a href="index.html#ajustes" style="color:var(--accent)">⚙️ Ajustes</a>.</p>
   </section>
 </div>
 <script src="users.js"></script>
@@ -310,7 +300,6 @@ details p{margin:8px 0 0}
 <script>
 (() => {
 const U = window.MiVozUsers, C = window.CURSO;
-U.mount(document.getElementById('userBox'));
 const $ = id => document.getElementById(id);
 const fmt = (n, d = 1) => n.toFixed(d).replace('.', ',');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -570,12 +559,11 @@ async function showRes(it, secs, msg){
 /* ---------- Gemini escucha la grabación ---------- */
 const GK = 'ingles-gemini-key';
 const aiUI = () => { $('aiSum').textContent = '✨ Que me escuche Gemini' + (lsGet(GK, '') ? ' · clave guardada ✓' : ' · falta la clave'); };
-$('aiSave').onclick = () => { const k = $('aiKey').value.trim(); if (!k) return; lsSet(GK, k); $('aiKey').value = ''; aiUI(); status($('aiSt'), 'Clave guardada.', 'ok'); };
 const b64 = blob => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = ko; r.readAsDataURL(blob); });
 $('bAI').onclick = async () => {
   const it = cur(), key = lsGet(GK, ''), blob = await auGet(it.k);
   if (!blob) return;
-  if (!key){ $('aiBox').open = true; $('aiBox').scrollIntoView({ block: 'center' }); status($('aiSt'), 'Falta tu clave de Gemini (abajo).', 'err'); return; }
+  if (!key){ $('aiBox').open = true; $('aiBox').scrollIntoView({ block: 'center' }); status($('aiSt'), 'Falta la clave de Gemini: ponla en Ajustes.', 'err'); return; }
   $('bAI').disabled = true; status($('aiSt'), 'Gemini te está escuchando…');
   const prompt = 'You are a kind but honest pronunciation coach. The audio is a Spanish adult, a beginner, reading this English sentence aloud: "' + it.en + '". Target accent: ' + (prefs.accent === 'en-US' ? 'American' : 'British') + '. Listen carefully to the AUDIO and judge only what you actually hear, not what is typical. ' +
     'If the audio is silent, noisy or a different sentence, say so in "resumen" and leave "fallos" empty. A Spanish accent is fine: only report what makes it harder to understand. Do not invent mistakes: if it is good, "fallos" must be empty. ' +
@@ -588,7 +576,7 @@ $('bAI').onclick = async () => {
         responseSchema: { type: 'OBJECT', properties: { entendible: { type: 'INTEGER' }, bien: str, fallos: { type: 'ARRAY', items: { type: 'OBJECT', properties: { palabra: str, suena: str, mejor: str, truco: str }, required: ['palabra', 'suena', 'mejor', 'truco'] } }, resumen: str }, required: ['entendible', 'bien', 'fallos', 'resumen'] } } }) }); }
     catch(e){ throw new Error('No he podido conectar con Gemini. Comprueba internet.'); }
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(r.status === 429 ? 'Has llegado al límite de Gemini por ahora. Espera un minuto.' : r.status === 404 ? 'Ese modelo de Gemini ya no existe. Elige otro en «Corregir» de Inglés en Voz Alta.' : r.status === 403 || (r.status === 400 && /api.?key/i.test(d.error && d.error.message || '')) ? 'La clave de Gemini no es válida.' : r.status >= 500 ? 'Gemini está saturado. Prueba en unos segundos.' : 'Gemini no ha podido con el audio.');
+    if (!r.ok) throw new Error(r.status === 429 ? 'Has llegado al límite de Gemini por ahora. Espera un minuto.' : r.status === 404 ? 'Ese modelo de Gemini ya no existe. Elige otro en Ajustes.' : r.status === 403 || (r.status === 400 && /api.?key/i.test(d.error && d.error.message || '')) ? 'La clave de Gemini no es válida.' : r.status >= 500 ? 'Gemini está saturado. Prueba en unos segundos.' : 'Gemini no ha podido con el audio.');
     const c = d.candidates && d.candidates[0], t = c && c.content && c.content.parts ? c.content.parts.map(p => p.text || '').join('') : '';
     let j; try { j = JSON.parse(t.match(/\{[\s\S]*\}/)[0]); } catch(e){ throw new Error('La respuesta ha llegado rota. Vuelve a probar.'); }
     status($('aiSt'), '');
@@ -690,18 +678,15 @@ async function apply(d, how){
   saveBest(); reset(); draw(); return n;
 }
 let nag = null;
-$('bkDown').onclick = async () => { const a = document.createElement('a'), b = await build(); a.href = URL.createObjectURL(b); a.download = 'curso-ingles-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); U.backedUp('curso'); nag && nag.refresh(); status($('bkStatus'), 'Copia guardada, con ' + AUD.size + ' grabaciones.', 'ok'); };
-$('bkIn').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const n = await apply(JSON.parse(await f.text()), 'merge'); status($('bkStatus'), 'Copia importada: ' + n + ' grabaciones nuevas.', 'ok'); } catch(err){ status($('bkStatus'), 'Ese archivo no es una copia de este curso.', 'err'); } };
 
 (async () => {
   db = await openDB();
   const b = await tx('kv', 'readonly', s => s.get('best')); if (b && b !== true) best = b;
   (await tx('audio', 'readonly', s => s.getAllKeys()) || []).forEach(k => AUD.add(k));
   aiUI(); draw();
-  nag = U.reminder({ el: $('bkNag'), page: 'curso', what: 'grabaciones del curso', min: 6, count: () => AUD.size, run: () => $('bkDown').click() });
   window.MiVozDrive && MiVozDrive.mount({ name: 'curso', ext: 'json', mime: 'application/json', what: 'tus notas y grabaciones del curso', count: () => AUD.size + Object.keys(best).length, build,
     apply: async (blob, how) => { let d; try { d = JSON.parse(await blob.text()); } catch(e){ throw MiVozDrive.bad(); } if (!d || d.app !== 'curso-mi-voz') throw MiVozDrive.bad(); const n = await apply(d, how); return how === 'merge' ? 'He juntado lo de Drive con lo de este aparato: ' + n + ' grabaciones nuevas.' : 'Traído de Drive: ' + n + ' grabaciones.'; },
-    done: () => { nag && nag.refresh(); } }, $('driveBox'), $('driveChip'));
+    done: () => { nag && nag.refresh(); } }, null, $('driveChip'));
 })();
 })();
 </script>

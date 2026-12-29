@@ -2,7 +2,7 @@
    Comprueba que no falte nada y que la dificultad suba: cada lección tiene un mínimo de palabras por oración y de palabras antiguas recuperadas. */
 import fs from 'fs';
 globalThis.window = {}; const raiz = new URL('..', import.meta.url);
-for (const f of ['curso-datos.js', 'curso-mems.js']) (0, eval)(fs.readFileSync(new URL(f, raiz), 'utf8'));
+for (const f of ['curso-datos.js', 'curso-mems.js', 'curso-retos.js']) (0, eval)(fs.readFileSync(new URL(f, raiz), 'utf8'));
 const { CURSO: C, MEMS: M, TEXTOS: T } = window, W = C.flatMap(d => d.palabras.map(p => ({ w: p[0], es: p[2], fr: p[3], as: p[5], dia: d.dia, lec: d.leccion })));
 const IRR = { have: '|has', move: '|moving', write: '|writing', drop: '|dropped|dropping', wrap: '|wrapped|wrapping' };
 const has = (w, t) => new RegExp("(?<![a-z'])(" + w.toLowerCase() + '(?:s|es|ing|ed|d)?' + (IRR[w] || '') + ")(?![a-z]|'t)", 'i').test(t);
@@ -13,6 +13,7 @@ C.forEach((d, i) => { if (d.dia !== i + 1 || d.palabras.length !== 10 || d.dialo
   if (d.dialogo.some(l => l.length !== 3 || !l[2])) err('día ' + d.dia + ': línea sin traducir'); const f = d.palabras.map(p => p[0]).filter(w => !has(w, txt(d))); if (f.length) err('diálogo ' + d.dia + ' sin ' + f); });
 W.forEach(x => { if (!has(x.w, x.fr)) err('frase de ' + x.w); if (!M[x.w] || !new RegExp('(?<!\\p{L})' + M[x.w][1] + '(?!\\p{L})', 'iu').test(x.as)) err('mem de ' + x.w); });
 T.forEach(t => { const x = t.frases.map(f => f[0]).join(' '), f = W.filter(w => w.lec === t.leccion && !has(w.w, x)).map(w => w.w); if (f.length) err('texto ' + t.leccion + ' sin ' + f); });
+C.forEach(d => { const r = (globalThis.window || globalThis).RETOS[d.dia]; if (!r || r.length !== 3 || r.slice(1).some(w => !d.palabras.some(p => p[0] === w))) err('reto del día ' + d.dia); });
 const minimo = L => L < 5 ? 0 : Math.min(12, 6 + (L - 5) * 0.4);   // palabras por oración que se piden a cada lección
 console.log('lección | líneas | palabras/oración (mínimo) | antiguas por diálogo');
 [...new Set(C.map(d => d.leccion))].forEach(L => { const ds = C.filter(d => d.leccion === L), t = ds.map(txt).join(' '), o = t.split(/(?<=[.?!…]["']?)\s+/).filter(s => s.split(/\s+/).length > 2), n = media(o.map(s => s.split(/\s+/).length)), r = media(ds.map(d => W.filter(x => x.dia < d.dia && has(x.w, txt(d))).length));

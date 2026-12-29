@@ -235,11 +235,9 @@ dialog{border:0;padding:0;border-radius:16px;max-width:440px;width:calc(100% - 2
 <body class="jardin">
 <div class="wrap">
   <header>
-    <div class="links"><a href="index.html">← Inicio</a><a href="oido.html">🎧 Oído</a><a href="curso.html">🎙️ Voz</a></div>
+    <div class="links"><a href="index.html">← Inicio</a><a href="oido.html">🎧 Oído</a><a href="curso.html">🎙️ Voz</a><span id="driveChip" style="display:contents"></span></div>
     <h1>El Jardín de Palabras</h1>
     <p id="intro">Cada palabra es una semilla con su truco absurdo y su imagen. Plántala, riégala cuando toque y verás crecer tu inglés.</p>
-    <div class="row" id="hdRow" style="gap:8px"><span id="userBox"></span><span id="driveChip"></span></div>
-    <div id="bkNag" hidden style="margin-top:12px"></div>
   </header>
 
   <main id="home" style="display:grid;gap:18px">
@@ -264,14 +262,7 @@ dialog{border:0;padding:0;border-radius:16px;max-width:440px;width:calc(100% - 2
       <details><summary>¿Cómo funciona?</summary>
         <p>Para plantar una palabra tienes que acertarla 4 veces: leyéndola, de oído, al revés y dentro de una frase. Después toca regarla a los 1, 3, 7, 14, 30 y 60 días. Si fallas, sale su mem y la planta vuelve a empezar.</p>
         <p>Toca cualquier palabra del jardín para ver su mem. Con <b>«Crear mi mem»</b> cambias el texto y la escena, o pones una foto o un dibujo tuyo. El que inventas tú es el que mejor se queda.</p></details>
-      <div class="row">
-        <button class="small" id="bkDown">⇩ Copia de seguridad</button>
-        <label class="btn small" for="bkIn">⇪ Importar copia</label>
-        <input type="file" id="bkIn" accept=".json,application/json" class="hidden-input">
-        <span class="status" id="bkStatus"></span>
-      </div>
-      <p class="note">Tu jardín y tus fotos se guardan solo en este navegador. La copia los incluye.</p>
-      <div id="driveBox"></div>
+    <p class="note">Usuario, copias de seguridad y Google Drive: en <a href="index.html#ajustes" style="color:var(--accent)">⚙️ Ajustes</a>.</p>
     </section>
   </main>
   <section class="panel play" id="play" hidden></section>
@@ -284,7 +275,6 @@ dialog{border:0;padding:0;border-radius:16px;max-width:440px;width:calc(100% - 2
 <script>
 (() => {
 const U = window.MiVozUsers, C = window.CURSO, MEMS = window.MEMS, TX = window.TEXTOS;
-U.mount(document.getElementById('userBox'));
 const $ = id => document.getElementById(id);
 const fmt = (n, d = 0) => n.toFixed(d).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -592,17 +582,14 @@ async function apply(d, how){
   save(); home(); return n;
 }
 let nag = null;
-$('bkDown').onclick = async () => { const a = document.createElement('a'), b = await build(); a.href = URL.createObjectURL(b); a.download = 'jardin-palabras-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); U.backedUp('jardin'); nag && nag.refresh(); status($('bkStatus'), 'Copia guardada.', 'ok'); };
-$('bkIn').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const n = await apply(JSON.parse(await f.text()), 'merge'); status($('bkStatus'), 'Copia importada: ' + n + ' palabras al día.', 'ok'); } catch(err){ status($('bkStatus'), 'Ese archivo no es una copia del jardín.', 'err'); } };
 (async () => {
   db = await openDB();
   const d = await tx('kv', 'readonly', s => s.get('todo')); if (d){ P = d.P || {}; MY = d.MY || {}; Object.assign(G, d.G || {}); }
   for (const k of await tx('fotos', 'readonly', s => s.getAllKeys()) || []){ const b = await tx('fotos', 'readonly', s => s.get(k)); if (b) FOTO[k] = URL.createObjectURL(b); }
-  nag = U.reminder({ el: $('bkNag'), page: 'jardin', what: 'palabras del jardín', min: 10, count: () => W.filter(planted).length, run: () => $('bkDown').click() });
   home();
   window.MiVozDrive && MiVozDrive.mount({ name: 'jardin', ext: 'json', mime: 'application/json', what: 'tu jardín y tus mems', count: () => Object.keys(P).length + Object.keys(MY).length, build,
     apply: async (blob, how) => { let x; try { x = JSON.parse(await blob.text()); } catch(e){ throw MiVozDrive.bad(); } if (!x || x.app !== 'jardin-palabras') throw MiVozDrive.bad(); const n = await apply(x, how); return (how === 'merge' ? 'He juntado lo de Drive con lo de este aparato: ' : 'Traído de Drive: ') + n + ' palabras.'; },
-    done: () => { nag && nag.refresh(); } }, $('driveBox'), $('driveChip'));
+    done: () => { nag && nag.refresh(); } }, null, $('driveChip'));
 })();
 })();
 </script>

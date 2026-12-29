@@ -25,10 +25,10 @@ function calc(){
   const days = Object.values(D.best).map(b => b.t ? dayOf(new Date(b.t)) : 0), h = D.hoyC || {}; x.hoyFrases = Math.max(h.dia === t ? h.n : 0, days.filter(d => d === t).length);
   /* Días de práctica: se juntan los de las tres secciones */
   const set = new Set(L.d), add = (dia, r) => { for (let i = 0; i < Math.max(1, r); i++) if (dia > 0) set.add(dia - i); };
-  add(D.G.dia, D.G.racha); add(S.T.dia, S.T.racha); Object.values(D.X.h).forEach(d => add(d, 1)); Object.values(D.X.o).forEach(o => add(o.t, 1)); days.forEach(d => add(d, 1)); if (h.dia) add(h.dia, 1);
+  add(D.G.dia, D.G.racha); add(S.T.dia, S.T.racha); Object.values(D.X.h).forEach(d => add(d, 1)); Object.values(D.X.o).concat(Object.values(D.X.r)).forEach(o => add(o.t, 1)); days.forEach(d => add(d, 1)); if (h.dia) add(h.dia, 1);
   x.dias = [...set].filter(d => d > 0).sort((a, b) => a - b); x.racha = 0; for (let d = set.has(t) ? t : t - 1; set.has(d); d--) x.racha++;
   x.maxRacha = 0; let r = 0; x.dias.forEach((d, i) => { r = d - x.dias[i - 1] === 1 ? r + 1 : 1; x.maxRacha = Math.max(x.maxRacha, r); });
-  x.h1 = D.G.dia === t && !x.dry; x.h2 = x.min >= 10; x.h3 = x.hoyFrases >= 5; x.h4 = Object.values(D.X.h).includes(t) || Object.values(D.X.o).some(o => o.t === t); x.lecc = Object.keys(D.X.h).length; x.olas = Object.keys(D.X.o).length; x.ruta = x.h1 && x.h2 && x.h3 && x.h4 ? 1 : 0;
+  x.h1 = D.G.dia === t && !x.dry; x.h2 = x.min >= 10; x.h3 = x.hoyFrases >= 5; x.h4 = Object.values(D.X.h).includes(t) || Object.values(D.X.o).some(o => o.t === t); x.lecc = Object.keys(D.X.h).length; x.olas = Object.keys(D.X.o).length; x.retos = Object.keys(D.X.r).length; x.ruta = x.h1 && x.h2 && x.h3 && x.h4 ? 1 : 0;
   return x;
 }
 const RANGOS = [[0, 'En prácticas'], [50, 'Repartidor novato'], [150, 'Repartidor de barrio'], [300, 'Conductor de furgoneta'], [450, 'Jefe de ruta'], [600, 'Repartidor internacional']];
@@ -36,7 +36,7 @@ const RANGOS = [[0, 'En prácticas'], [50, 'Repartidor novato'], [150, 'Repartid
 /* ---------- Medallas: [clave, dibujo, nombre, cómo se gana, valor, meta] ---------- */
 const TODAS = W.length, MED = [
   ['🌱 El Jardín', [['p10', '🌱', 'Primeros brotes', 'Planta 10 palabras.', 'plant', 10], ['p50', '📦', 'Primera saca', 'Planta 50 palabras.', 'plant', 50], ['p150', '🚚', 'Furgoneta llena', 'Planta 150 palabras.', 'plant', 150], ['p300', '🏢', 'Almacén propio', 'Planta 300 palabras.', 'plant', 300], ['p650', '👑', 'Jardín completo', 'Planta 650 palabras.', 'plant', 650], ['t25', '🌳', 'Bosque', 'Ten 25 palabras hechas árbol: son las que ya te sabes.', 'trees', 25], ['c100', '⚡', 'Entrega exprés', 'Haz 100 puntos en la carrera de 60 segundos.', 'carrera', 100]]],
-  ['📖 La lección', [['l1', '📖', 'Primera página', 'Termina tu primera lección.', 'lecc', 1], ['l10', '📚', 'Buen lector', 'Termina 10 lecciones.', 'lecc', 10], ['l30', '🎒', 'Medio curso', 'Termina 30 lecciones.', 'lecc', 30], ['w1', '🌊', 'Primera ola', 'Di un diálogo antiguo en inglés, en la segunda ola.', 'olas', 1], ['w15', '🏄', 'Surfista', 'Haz 15 diálogos de la segunda ola.', 'olas', 15]]],
+  ['📖 La lección', [['l1', '📖', 'Primera página', 'Termina tu primera lección.', 'lecc', 1], ['l10', '📚', 'Buen lector', 'Termina 10 lecciones.', 'lecc', 10], ['l30', '🎒', 'Medio curso', 'Termina 30 lecciones.', 'lecc', 30], ['w1', '🌊', 'Primera ola', 'Di un diálogo antiguo en inglés, en la segunda ola.', 'olas', 1], ['w15', '🏄', 'Surfista', 'Haz 15 diálogos de la segunda ola.', 'olas', 15], ['q1', '✨', 'Con mis palabras', 'Haz tu primer reto con la IA.', 'retos', 1], ['q20', '💬', 'Buena conversación', 'Haz 20 retos distintos con la IA.', 'retos', 20]]],
   ['🎧 El oído', [['o1', '👂', 'Oído abierto', 'Supera tu primer diálogo sin texto.', 'oido', 1], ['o10', '📻', 'Buena antena', 'Supera 10 diálogos o textos.', 'oido', 10], ['o30', '🦇', 'Oído de murciélago', 'Supera 30 diálogos o textos.', 'oido', 30], ['r5', '🏃', 'A toda prisa', 'Supera 5 diálogos en velocidad rápida.', 'rapida', 5], ['a3', '🌍', 'Vuelta al mundo', 'Acierta un 80 % o más en 3 acentos distintos (con 8 frases en cada uno).', 'acentos', 3]]],
   ['🎙️ Tu voz', [['f10', '🎙️', 'Probando, probando', 'Di bien 10 frases (80 % o más).', 'frases', 10], ['f100', '🗣️', 'Se te entiende', 'Di bien 100 frases.', 'frases', 100], ['f500', '🎤', 'Voz de estrella', 'Di bien 500 frases.', 'frases', 500], ['d1', '🎬', 'Primer papel', 'Di bien un diálogo entero.', 'dialogos', 1], ['d10', '🏆', 'Actor principal', 'Di bien 10 diálogos enteros.', 'dialogos', 10]]],
   ['🔥 La constancia', [['s3', '🔥', 'Tres seguidos', 'Practica 3 días seguidos.', 'maxRacha', 3], ['s7', '📅', 'Semana entera', 'Practica 7 días seguidos.', 'maxRacha', 7], ['s30', '💎', 'Mes redondo', 'Practica 30 días seguidos.', 'maxRacha', 30], ['ruta', '🗺️', 'Ruta completa', 'Haz las cuatro paradas en un mismo día.', 'ruta', 1]]]
@@ -70,6 +70,7 @@ async function pinta(){
   $('mTot').textContent = nm + ' de ' + LISTA.length;
   $('mCaja').innerHTML = MED.map(([tit, l]) => '<div class="grupo"><h3><span>' + tit + '</span><span>' + l.filter(m => L.m[m[0]]).length + '/' + l.length + '</span></h3><div class="medallas">' + l.map(m => { const si = L.m[m[0]], v = Math.min(x[m[4]], m[5]);
     return '<button class="med' + (si ? ' si' : '') + '" data-m="' + m[0] + '"><i aria-hidden="true">' + m[1] + '</i><span>' + m[2] + '</span>' + (si ? '<small>Conseguida</small>' : '<div class="barra-p"><i style="all:unset;display:block;height:100%;background:#7bd389;width:' + 100 * v / m[5] + '%"></i></div><small>' + fmt(v) + ' de ' + fmt(m[5]) + '</small>') + '</button>'; }).join('') + '</div></div>').join('');
+  copia();
   if (nuevas.length) ventana('<div style="font-size:' + (nuevas.length > 1 ? 40 : 56) + 'px;line-height:1.1" aria-hidden="true">' + nuevas.slice(0, 5).map(m => m[1]).join(' ') + '</div><h2>' + (nuevas.length === 1 ? '¡Medalla nueva!' : '¡' + nuevas.length + ' medallas nuevas!') + '</h2><p>' + nuevas.map(m => '<b>' + m[2] + '</b>').join(' · ') + '</p>');
 }
 $('mCaja').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; const m = LISTA.find(m => m[0] === b.dataset.m), d = D.L.m[m[0]];
@@ -82,10 +83,20 @@ document.querySelectorAll('.ficha').forEach(b => b.onclick = () => {
   if (!('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(b.dataset.en); u.lang = 'en-GB'; u.rate = .9; const v = voz.find(v => /^en[-_]GB/i.test(v.lang)) || voz.find(v => /^en/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch(e){}
 });
 
+/* ---------- Aviso de copia: solo aquí, y nunca si Drive lo tiene todo ---------- */
+function copia(){
+  const g = k => { try { return +localStorage.getItem(U.key(k)) || 0; } catch(e){ return 0; } }, ahora = Date.now(), dia = 864e5;
+  const falta = ['jardin', 'oido', 'curso', 'leccion'].some(p => { const u = g('mvbk-last-' + p), c = g('mvbk-chg-' + p); return c > u && (!u || ahora - u > 7 * dia); });
+  $('copia').hidden = !falta || x.plant < 10 || g('mvbk-snooze-todo') > ahora; if ($('copia').hidden) return;
+  $('copia').innerHTML = '<span>💾 Hay progreso sin copia. Si se borran los datos del navegador, lo perderías.</span><div class="dos"><button class="secund" id="cSi">Guardarlo</button><button class="secund" id="cNo">Mañana</button></div>';
+  $('cSi').onclick = () => location.hash = 'ajustes'; $('cNo').onclick = () => { try { localStorage.setItem(U.key('mvbk-snooze-todo'), ahora + dia); } catch(e){} copia(); };
+}
+
 /* ---------- Ajustes ---------- */
+IA.mount($('iaBox'));
 U.mount($('userBox')); $('yo').textContent = U.user().name;
 const st = (m, k) => { $('bkSt').textContent = m; $('bkSt').className = 'status ' + (k || ''); };
-$('bkDown').onclick = async () => { st('Preparando la copia…'); const a = document.createElement('a'); a.href = URL.createObjectURL(await window.Datos.backup()); const d = new Date(); a.download = 'mi-ingles-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, 0) + '-' + String(d.getDate()).padStart(2, 0) + '.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); ['jardin', 'oido', 'curso', 'leccion', 'logros'].forEach(U.backedUp); st('Copia guardada con todas las secciones y tus medallas.', 'ok'); };
+$('bkDown').onclick = async () => { st('Preparando la copia…'); const a = document.createElement('a'); a.href = URL.createObjectURL(await window.Datos.backup()); const d = new Date(); a.download = 'mi-ingles-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, 0) + '-' + String(d.getDate()).padStart(2, 0) + '.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); ['jardin', 'oido', 'curso', 'leccion', 'logros'].forEach(U.backedUp); copia(); st('Copia guardada con todas las secciones y tus medallas.', 'ok'); };
 $('bkBtn').onclick = () => $('bkIn').click();
 $('bkIn').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; st('Leyendo la copia…'); try { await window.Datos.restore(JSON.parse(await f.text())); st('Copia importada. No se ha borrado nada de lo que ya tenías.', 'ok'); pinta(); } catch(err){ st('Ese archivo no es una copia de esta app.', 'err'); } };
 

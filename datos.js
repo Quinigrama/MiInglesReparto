@@ -19,7 +19,7 @@ const files = async (dbp, st) => { const o = {}; for (const k of await tx(dbp, s
 const W = C.flatMap(d => d.palabras.map(p => ({ en: p[0], es: p[2], dia: d.dia }))), HAY = new Set(W.map(w => w.en));
 const SRC = []; C.forEach(d => { SRC.push({ k: d.dia + (d.v ? 'v' + d.v : ''), n: 'Día ' + d.dia }); const t = TX.find(x => x.leccion === d.leccion); if (t && d.dia % 5 === 0) SRC.push({ k: 'L' + t.leccion, n: 'Texto ' + t.leccion }); });
 const LINES = new Set(C.flatMap(d => d.dialogo.map((_, i) => d.dia + (d.v ? 'v' + d.v : '') + '-' + i)).concat(TX.flatMap(t => t.frases.map((_, i) => 'L' + t.leccion + '-' + i))));
-const G0 = () => ({ pts: 0, racha: 0, dia: 0, rec: 0 }), S0 = () => ({ D: {}, F: {}, A: {}, T: { dia: 0, s: 0, racha: 0 } }), L0 = () => ({ m: {}, d: [] }), X0 = () => ({ h: {}, o: {} });
+const G0 = () => ({ pts: 0, racha: 0, dia: 0, rec: 0 }), S0 = () => ({ D: {}, F: {}, A: {}, T: { dia: 0, s: 0, racha: 0 } }), L0 = () => ({ m: {}, d: [] }), X0 = () => ({ h: {}, o: {}, r: {} });
 const D = { P: {}, MY: {}, G: G0(), S: S0(), best: {}, nAudio: 0, L: L0(), X: X0() };
 async function load(){
   const j = await tx(JD(), 'kv', 'readonly', s => s.get('todo')) || {}; D.P = j.P || {}; D.MY = j.MY || {}; D.G = { ...G0(), ...j.G };
@@ -58,13 +58,14 @@ const PAG = {
       const ya = new Set(await tx(CD(), 'audio', 'readonly', s => s.getAllKeys()) || []); let n = 0;
       for (const [k, u] of Object.entries(d.audio || {})) if (!ya.has(k) && /^data:audio\//.test(u)){ const b = await (await fetch(u)).blob(); await tx(CD(), 'audio', 'readwrite', s => s.put(b, k)); n++; }
       await tx(CD(), 'kv', 'readwrite', s => s.put(D.best, 'best')); D.nAudio = ya.size + n; return n; } },
-  /* X.h[día] = cuándo se hizo la lección por última vez · X.o[día] = { t: cuándo, n: frases que salieron } en la segunda ola */
+  /* X.h[día] = cuándo se hizo la lección por última vez · X.o[día] = { t: cuándo, n: frases que salieron } en la segunda ola · X.r[día] = { t, di: lo que dijiste, bien: cómo lo diría un nativo } en el reto (el último) */
   leccion: { app: 'leccion-reparto', que: 'lecciones', count: () => Object.keys(D.X.h).length + Object.keys(D.X.o).length,
     async out(){ return { app: 'leccion-reparto', v: 1, ...D.X }; },
     async in(d, how){
       if (how === 'replace') D.X = X0(); const X = D.X, vale = k => C.some(x => x.dia === +k); let n = 0;
       Object.entries(d.h || {}).forEach(([k, t]) => { if (vale(k) && num(t) > (X.h[k] || 0)){ X.h[k] = num(t); n++; } });
       Object.entries(d.o || {}).forEach(([k, v]) => { if (vale(k) && v && num(v.t) > ((X.o[k] || {}).t || 0)) X.o[k] = { t: num(v.t), n: num(v.n) }; });
+      Object.entries(d.r || {}).forEach(([k, v]) => { if (vale(k) && v && num(v.t) > ((X.r[k] || {}).t || 0)) X.r[k] = { t: num(v.t), di: String(v.di || '').slice(0, 600), bien: String(v.bien || '').slice(0, 600) }; });
       LS.set('leccion-datos', X); return n; } },
   logros: { app: 'logros-reparto', que: 'medallas', count: () => Object.keys(D.L.m).length + D.L.d.length,
     async out(){ return { app: 'logros-reparto', v: 1, ...D.L }; },

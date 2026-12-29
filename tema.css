@@ -8,6 +8,8 @@ body{min-height:100vh;background:radial-gradient(ellipse at 50% 0,#2a7a4b 0%,#1d
 header .links{align-items:center;gap:10px;margin-bottom:6px}
 header .links a{font:700 16px/1.2 var(--body);color:var(--ink);text-decoration:none;background:rgba(255,255,255,.16);border-radius:14px;padding:11px 14px;min-height:44px}
 header .links a:first-child{margin-right:auto}
+header .links{flex-wrap:nowrap}
+@media(max-width:385px){header .links{gap:6px}header .links a{padding:11px 9px;font-size:14px}}
 header h1{color:var(--accent);text-shadow:0 3px 0 rgba(0,0,0,.35)}
 header p{color:var(--ink);opacity:.88}
 button,.btn{min-height:40px;border-radius:14px}
@@ -19,3 +21,10 @@ button,.btn{min-height:40px;border-radius:14px}
 .hero b{color:var(--accent)}
 a.btn{color:var(--ink)}
 :focus-visible{outline-color:#fff!important}
+
+/* La nube de Drive (drive.js) */
+.nube{flex:none;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.12);display:inline-grid;place-items:center;cursor:pointer;color:#a9bdb0}
+.nube svg{width:25px;height:25px;display:block}
+.nube.ok{color:#7bd389}.nube.warn{color:#f2c14e}.nube.err{color:#ff8a75}.nube.va{color:#fff;opacity:1!important}.nube.va svg{animation:nube 1s ease-in-out infinite alternate}
+@keyframes nube{to{transform:translateY(-3px);opacity:.5}}
+.nube-aviso{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:#fff8e7;color:#2a2116;padding:11px 18px;border-radius:14px;font:700 16px/1.3 system-ui,sans-serif;z-index:40;box-shadow:0 6px 20px rgba(0,0,0,.5);width:max-content;max-width:90vw;text-align:center}

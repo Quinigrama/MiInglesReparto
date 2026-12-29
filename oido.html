@@ -115,11 +115,9 @@ details p{margin:8px 0 0}
 <body class="oido">
 <div class="wrap">
   <header>
-    <div class="links"><a href="index.html">← Inicio</a><a href="jardin.html">🌱 Jardín</a><a href="curso.html">🎙️ Voz</a></div>
+    <div class="links"><a href="index.html">← Inicio</a><a href="jardin.html">🌱 Jardín</a><a href="curso.html">🎙️ Voz</a><span id="driveChip" style="display:contents"></span></div>
     <h1>Entrena el oído</h1>
     <p>Los diálogos que ya conoces, sin texto, a velocidad normal y con distintos acentos. Primero escuchas; lo que decían lo ves después.</p>
-    <div class="row" style="gap:8px"><span id="userBox"></span><span id="driveChip"></span></div>
-    <div id="bkNag" hidden style="margin-top:12px"></div>
   </header>
   <main id="home" style="display:grid;gap:18px">
     <div class="hero">
@@ -147,14 +145,7 @@ details p{margin:8px 0 0}
         <p>Cada diálogo tiene 3 pasos: lo escuchas entero, dices qué frases han salido y luego vas frase a frase, eligiendo lo que significa u ordenando lo que oyes. Con un 80 % lo superas. 🏅</p>
         <p>Puedes repetir cada frase las veces que quieras. Si la pides despacio, cuenta la mitad. Las que fallas vuelven a salir en el repaso.</p>
         <p>Empieza en velocidad normal y sin ruido. Cuando te resulte fácil, sube la velocidad o pon ruido de calle, como cuando te hablan por un telefonillo. No lo uses mientras conduces.</p></details>
-      <div class="row">
-        <button class="small" id="bkDown">⇩ Copia de seguridad</button>
-        <label class="btn small" for="bkIn">⇪ Importar copia</label>
-        <input type="file" id="bkIn" accept=".json,application/json" class="hidden-input">
-        <span class="status" id="bkStatus"></span>
-      </div>
-      <p class="note">Tu progreso se guarda solo en este navegador.</p>
-      <div id="driveBox"></div>
+    <p class="note">Usuario, copias de seguridad y Google Drive: en <a href="index.html#ajustes" style="color:var(--accent)">⚙️ Ajustes</a>.</p>
     </section>
   </main>
   <section class="panel play" id="play" hidden></section>
@@ -166,7 +157,6 @@ details p{margin:8px 0 0}
 <script>
 (() => {
 const U = window.MiVozUsers, C = window.CURSO, TX = window.TEXTOS;
-U.mount(document.getElementById('userBox'));
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const status = (el, msg, kind) => { el.textContent = msg; el.className = 'status' + (kind ? ' ' + kind : ''); };
@@ -399,14 +389,11 @@ function apply(d, how){
   Object.entries(d.A || {}).forEach(([k, x]) => { if (ACC[k] && Array.isArray(x) && num(x[1]) > ((S.A[k] || [])[1] || 0)) S.A[k] = [num(x[0]), num(x[1])]; });
   const t = d.T || {}; if (num(t.dia) > S.T.dia || (num(t.dia) === S.T.dia && num(t.s) > S.T.s)) S.T = { dia: num(t.dia), s: num(t.s), racha: num(t.racha) }; save(); home(); return n;
 }
-$('bkDown').onclick = async () => { const a = document.createElement('a'); a.href = URL.createObjectURL(await build()); a.download = 'oido-mi-voz-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); U.backedUp('oido'); nag && nag.refresh(); status($('bkStatus'), 'Copia guardada.', 'ok'); };
-$('bkIn').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const n = apply(JSON.parse(await f.text()), 'merge'); status($('bkStatus'), 'Copia importada: ' + n + ' diálogos.', 'ok'); } catch(err){ status($('bkStatus'), 'Ese archivo no es una copia de esta página.', 'err'); } };
-nag = U.reminder({ el: $('bkNag'), page: 'oido', what: 'diálogos entrenados', min: 5, count: () => Object.keys(S.D).length, run: () => $('bkDown').click() });
 home();
 const q = new URLSearchParams(location.search).get('dia'); if (q){ const s = SRC.find(x => x.dia === +q); if (s){ open.add(s.lec); home(); } }
 window.MiVozDrive && MiVozDrive.mount({ name: 'oido', ext: 'json', mime: 'application/json', what: 'tu entrenamiento de oído', count: () => Object.keys(S.D).length + Object.keys(S.F).length, build,
   apply: async (blob, how) => { let x; try { x = JSON.parse(await blob.text()); } catch(e){ throw MiVozDrive.bad(); } if (!x || x.app !== 'oido-mi-voz') throw MiVozDrive.bad(); const n = apply(x, how); return (how === 'merge' ? 'He juntado lo de Drive con lo de este aparato: ' : 'Traído de Drive: ') + n + ' diálogos.'; },
-  done: () => { nag && nag.refresh(); } }, $('driveBox'), $('driveChip'));
+  done: () => { nag && nag.refresh(); } }, null, $('driveChip'));
 })();
 </script>
 <script src="app.js"></script>
