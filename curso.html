@@ -256,6 +256,7 @@ details p{margin:8px 0 0}
       <div class="row">
         <button id="bMine" disabled>▶ Mi voz</button>
         <button class="primary" id="bCmp" disabled>⇄ Comparar las dos</button>
+        <button class="small" id="bAntes" hidden>📼 Antes y ahora</button>
         <button class="small" id="bAsk" hidden>👂 ¿Se me entiende?</button>
       </div>
       <p class="heard" id="heard" role="status"></p>
@@ -294,6 +295,7 @@ details p{margin:8px 0 0}
   </section>
 </div>
 <script src="users.js"></script>
+<script src="voces.js"></script>
 <script src="drive.js"></script>
 <script src="curso-datos.js"></script>
 <script src="curso-mems.js"></script>
@@ -312,7 +314,7 @@ const prefs = { accent: 'en-GB', rate: 0.9, showEs: '1', dia: 1, modo: 'd', solo
 try { Object.assign(prefs, JSON.parse(lsGet(U.key('curso-prefs'), '{}'))); } catch(e){}
 { const q = new URLSearchParams(location.search); if (C.some(d => d.dia === +q.get('dia'))){ prefs.dia = +q.get('dia'); prefs.modo = q.get('modo') === 't' ? 't' : 'd'; } }   // enlaces desde el jardín
 const savePrefs = () => lsSet(U.key('curso-prefs'), JSON.stringify(prefs));
-let db = null, best = {};            // best: clave → { s: mejor nota, t: cuándo }
+let db = null, fechas = {}, best = {};            // best: clave → { s: mejor nota, t: cuándo }
 const AUD = new Set();
 const openDB = () => new Promise(res => { try { const r = indexedDB.open(U.dbName('curso-mi-voz'), 1);
   r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('audio'); };
@@ -320,6 +322,7 @@ const openDB = () => new Promise(res => { try { const r = indexedDB.open(U.dbNam
 const tx = (st, mode, f) => new Promise(res => { if (!db) return res(null); try { const q = f(db.transaction(st, mode).objectStore(st)); q.onsuccess = () => res(q.result ?? true); q.onerror = () => res(null); } catch(e){ res(null); } });
 const auGet = k => tx('audio', 'readonly', s => s.get(k)).then(b => b instanceof Blob ? b : null);
 const auPut = (k, b) => tx('audio', 'readwrite', s => s.put(b, k)), auDel = k => tx('audio', 'readwrite', s => s.delete(k));
+const saveFechas = () => tx('kv', 'readwrite', s => s.put(fechas, 'fechas'));
 const saveBest = () => { tx('kv', 'readwrite', s => s.put(best, 'best')); U.changed('curso'); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){} };
 
 /* ---------- Qué se practica ---------- */
@@ -493,7 +496,10 @@ async function go(kind){          // 'rec': grabar (y entender, si el aparato pu
   busy = null; $('card').classList.remove('recording'); $('bRec').classList.remove('on');
   if (r.error && !['no-speech', 'aborted', 'tarde', 'start'].includes(r.error) && !(both && r.error === 'audio-capture')) micError(r.error);
   const c = raw ? await clean(raw) : null;
-  if (c){ await auPut(it.k, c.blob); AUD.add(it.k); U.changed('curso'); }
+  if (c){
+    /* La primera grabación de la frase se queda para «Antes y ahora» */
+    const uno = '1:' + it.k; if (AUD.has(it.k) && !AUD.has(uno)){ const v = await auGet(it.k); if (v){ await auPut(uno, v); AUD.add(uno); if (fechas[it.k]) fechas[uno] = fechas[it.k]; } }
+    await auPut(it.k, c.blob); AUD.add(it.k); fechas[it.k] = Date.now(); saveFechas(); U.changed('curso'); }
   let msg = '';
   if (both && c && !r.alts.length && r.error !== 'network' && ++prefs.fallos < 2){ savePrefs(); msg = 'Grabada ✓, pero no te he entendido. Compárala con la máquina y prueba otra vez.'; }
   else if (both && c && !r.alts.length && r.error !== 'network'){ setSolo(true); msg = 'Grabada ✓. Este aparato no me deja grabar y entenderte a la vez: pulsa «👂 ¿Se me entiende?» y di la frase otra vez.'; }
@@ -612,6 +618,7 @@ function paint(){          // la tarjeta
   $('cEs').textContent = it.es; $('cEs').classList.toggle('oculta', prefs.showEs === '0');
   $('bRec').textContent = busy ? '■ Parar' : has ? '🎙️ Grabarme otra vez' : '🎙️ Grabarme';
   $('bMine').disabled = $('bCmp').disabled = $('bAI').disabled = !has || !!busy; $('bM').disabled = $('bSlow').disabled = !!busy;
+  $('bAntes').hidden = !has || !AUD.has('1:' + it.k); $('bAntes').disabled = !!busy;
   $('bAsk').hidden = !SR; $('bAsk').disabled = !!busy;
   $('bPrev').disabled = ii === 0 || !!busy; $('bNext').disabled = ii === its.length - 1 || !!busy;
 }
@@ -644,6 +651,13 @@ $('bCmp').onclick = async () => {
   for (const q of [0, 1, 0, 1]){ if (me.stop) return; $('heard').textContent = q ? '🗣️ Tú' : '🔊 Máquina'; if (q) await playBlob(b); else await machine(it); if (me.stop) return; await wait(350); }
   if (run === me){ run = null; await showRes(it, null, ''); }
 };
+/* Tu primera grabación de la frase y la última */
+$('bAntes').onclick = async () => {
+  hush(); stopAll(); const me = run = { stop: false }, k = cur().k, a = await auGet('1:' + k), b = await auGet(k); if (!a || !b) return;
+  const f = t => t ? ' · ' + new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }) : '';
+  for (const [t, x] of [['📼 Antes' + f(fechas['1:' + k]), a], ['🗣️ Ahora' + f(fechas[k]), b]]){ if (me.stop) return; $('heard').textContent = t; await playBlob(x); if (me.stop) return; await wait(450); }
+  if (run === me){ run = null; $('heard').textContent = '¿Notas la diferencia?'; }
+};
 /* El diálogo entero: con la máquina (una voz por personaje) o con tu voz donde la tengas grabada */
 async function playAll(mine){
   hush(); stopAll(); const me = run = { stop: false }, its = items(), whos = [...new Set(its.map(x => x.who))]; $('allStop').hidden = false;
@@ -669,12 +683,12 @@ $('showEs').onchange = () => { prefs.showEs = $('showEs').value; savePrefs(); pa
 
 /* ---------- Copia de seguridad y Drive ---------- */
 const toURL = b => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(null); r.readAsDataURL(b); });
-async function build(){ const audio = {}; for (const k of AUD){ const b = await auGet(k); if (b) audio[k] = await toURL(b); } return new Blob([JSON.stringify({ app: 'curso-mi-voz', v: 1, best, audio })], { type: 'application/json' }); }
+async function build(){ const audio = {}; for (const k of AUD){ const b = await auGet(k); if (b) audio[k] = await toURL(b); } return new Blob([JSON.stringify({ app: 'curso-mi-voz', v: 1, best, fechas, audio })], { type: 'application/json' }); }
 async function apply(d, how){
   if (!d || d.app !== 'curso-mi-voz') throw new Error('bad');
-  if (how === 'replace'){ for (const k of [...AUD]){ await auDel(k); AUD.delete(k); } best = {}; }
+  if (how === 'replace'){ for (const k of [...AUD]){ await auDel(k); AUD.delete(k); } best = {}; fechas = {}; }
   Object.entries(d.best || {}).forEach(([k, v]) => { if (v && (!best[k] || v.s > best[k].s)) best[k] = v; });
-  let n = 0; for (const [k, u] of Object.entries(d.audio || {})) if (!AUD.has(k) && /^data:audio\//.test(u)){ await auPut(k, await (await fetch(u)).blob()); AUD.add(k); n++; }
+  const n = await Voces.juntar(d, AUD, fechas, auGet, auPut); saveFechas();
   saveBest(); reset(); draw(); return n;
 }
 let nag = null;
@@ -682,6 +696,7 @@ let nag = null;
 (async () => {
   db = await openDB();
   const b = await tx('kv', 'readonly', s => s.get('best')); if (b && b !== true) best = b;
+  const fe = await tx('kv', 'readonly', s => s.get('fechas')); if (fe && fe !== true) fechas = fe;
   (await tx('audio', 'readonly', s => s.getAllKeys()) || []).forEach(k => AUD.add(k));
   aiUI(); draw();
   window.MiVozDrive && MiVozDrive.mount({ name: 'curso', ext: 'json', mime: 'application/json', what: 'tus notas y grabaciones del curso', count: () => AUD.size + Object.keys(best).length, build,

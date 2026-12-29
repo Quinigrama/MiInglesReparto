@@ -20,11 +20,11 @@ const W = C.flatMap(d => d.palabras.map(p => ({ en: p[0], es: p[2], dia: d.dia }
 const SRC = []; C.forEach(d => { SRC.push({ k: d.dia + (d.v ? 'v' + d.v : ''), n: 'Día ' + d.dia }); const t = TX.find(x => x.leccion === d.leccion); if (t && d.dia % 5 === 0) SRC.push({ k: 'L' + t.leccion, n: 'Texto ' + t.leccion }); });
 const LINES = new Set(C.flatMap(d => d.dialogo.map((_, i) => d.dia + (d.v ? 'v' + d.v : '') + '-' + i)).concat(TX.flatMap(t => t.frases.map((_, i) => 'L' + t.leccion + '-' + i))));
 const G0 = () => ({ pts: 0, racha: 0, dia: 0, rec: 0 }), S0 = () => ({ D: {}, F: {}, A: {}, T: { dia: 0, s: 0, racha: 0 } }), L0 = () => ({ m: {}, d: [] }), X0 = () => ({ h: {}, o: {}, r: {} });
-const D = { P: {}, MY: {}, G: G0(), S: S0(), best: {}, nAudio: 0, L: L0(), X: X0(), T: {} };
+const D = { P: {}, MY: {}, G: G0(), S: S0(), best: {}, fechas: {}, nAudio: 0, L: L0(), X: X0(), T: {} };
 async function load(){
   const j = await tx(JD(), 'kv', 'readonly', s => s.get('todo')) || {}; D.P = j.P || {}; D.MY = j.MY || {}; D.G = { ...G0(), ...j.G };
   D.S = { ...S0(), ...LS.get('oido-datos', {}) };
-  D.best = await tx(CD(), 'kv', 'readonly', s => s.get('best')) || {}; D.nAudio = await tx(CD(), 'audio', 'readonly', s => s.count()) || 0;
+  D.best = await tx(CD(), 'kv', 'readonly', s => s.get('best')) || {}; D.fechas = await tx(CD(), 'kv', 'readonly', s => s.get('fechas')) || {}; D.nAudio = await tx(CD(), 'audio', 'readonly', s => s.count()) || 0;
   D.L = { ...L0(), ...LS.get('reparto-logros', {}) }; D.X = { ...X0(), ...LS.get('leccion-datos', {}) }; D.T = LS.get('tiempo-datos', {});
   return D;
 }
@@ -51,13 +51,14 @@ const PAG = {
       const t = d.T || {}; if (num(t.dia) > S.T.dia || (num(t.dia) === S.T.dia && num(t.s) > S.T.s)) S.T = { dia: num(t.dia), s: num(t.s), racha: num(t.racha) };
       LS.set('oido-datos', S); return n; } },
   curso: { app: 'curso-mi-voz', que: 'grabaciones', count: () => D.nAudio + Object.keys(D.best).length,
-    async out(){ return { app: 'curso-mi-voz', v: 1, best: D.best, audio: await files(CD(), 'audio') }; },
+    async out(){ return { app: 'curso-mi-voz', v: 1, best: D.best, fechas: D.fechas, audio: await files(CD(), 'audio') }; },
     async in(d, how){
-      if (how === 'replace'){ D.best = {}; await tx(CD(), 'audio', 'readwrite', s => s.clear()); }
+      if (how === 'replace'){ D.best = {}; D.fechas = {}; await tx(CD(), 'audio', 'readwrite', s => s.clear()); }
       Object.entries(d.best || {}).forEach(([k, v]) => { if (v && (!D.best[k] || v.s > D.best[k].s)) D.best[k] = { s: num(v.s), t: num(v.t) }; });
-      const ya = new Set(await tx(CD(), 'audio', 'readonly', s => s.getAllKeys()) || []); let n = 0;
-      for (const [k, u] of Object.entries(d.audio || {})) if (!ya.has(k) && /^data:audio\//.test(u)){ const b = await (await fetch(u)).blob(); await tx(CD(), 'audio', 'readwrite', s => s.put(b, k)); n++; }
-      await tx(CD(), 'kv', 'readwrite', s => s.put(D.best, 'best')); D.nAudio = ya.size + n; return n; } },
+      const ya = new Set(await tx(CD(), 'audio', 'readonly', s => s.getAllKeys()) || []);
+      const n = await Voces.juntar(d, ya, D.fechas, k => tx(CD(), 'audio', 'readonly', s => s.get(k)), (k, b) => tx(CD(), 'audio', 'readwrite', s => s.put(b, k)));
+      await tx(CD(), 'kv', 'readwrite', s => s.put(D.fechas, 'fechas'));
+      await tx(CD(), 'kv', 'readwrite', s => s.put(D.best, 'best')); D.nAudio = ya.size; return n; } },
   /* X.h[día] = cuándo se hizo la lección por última vez · X.o[día] = { t: cuándo, n: frases que salieron } en la segunda ola · X.r[día] = { t, di: lo que dijiste, bien: cómo lo diría un nativo } en el reto (el último) */
   leccion: { app: 'leccion-reparto', que: 'lecciones', count: () => Object.keys(D.X.h).length + Object.keys(D.X.o).length,
     async out(){ return { app: 'leccion-reparto', v: 1, ...D.X }; },
@@ -85,6 +86,14 @@ const drive = done => Object.entries(PAG).map(([name, p]) => ({ name, ext: 'json
   build: async () => { await load(); return json(await p.out()); },
   apply: async (blob, how) => { let d; try { d = JSON.parse(await blob.text()); } catch(e){ throw MiVozDrive.bad(); } if (!d || d.app !== p.app) throw MiVozDrive.bad(); await load(); return (await put(name, d, how)) + ' ' + p.que; },
   done: name === 'logros' ? done : null }));
+/* Tus frases grabadas en un ZIP, por días. Si repetiste una, van la primera y la última. */
+async function misFrases(){
+  await load(); const L = [], lim = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 ]+/g, '').trim().slice(0, 50), dd = n => String(n).padStart(2, '0'), ks = new Set(await tx(CD(), 'audio', 'readonly', s => s.getAllKeys()) || []);
+  C.forEach(d => { const c = 'Dia ' + dd(d.dia) + '/'; d.dialogo.forEach((l, i) => L.push([d.dia + (d.v ? '-d' + d.v + '-' : '-d-') + i, c + 'Dialogo ' + dd(i + 1) + ' ' + lim(l[0]) + ' - ' + lim(l[1])])); d.palabras.forEach((p, i) => L.push([d.dia + '-p-' + i, c + 'Palabra ' + dd(i + 1) + ' ' + lim(p[0]) + ' - ' + lim(p[3])])); });
+  TX.forEach(t => t.frases.forEach((f, i) => L.push(['L' + t.leccion + '-t-' + i, 'Textos/Semana ' + dd(t.leccion) + ' ' + dd(i + 1) + ' - ' + lim(f[0])])));
+  const out = []; let n = 0; for (const [k, nom] of L) if (ks.has(k)){ n++; const b = await tx(CD(), 'audio', 'readonly', s => s.get(k)), a = ks.has('1:' + k) && await tx(CD(), 'audio', 'readonly', s => s.get('1:' + k)); if (a) out.push({ n: nom + ' (primera).wav', b: a }); if (b) out.push({ n: nom + (a ? ' (ultima)' : '') + '.wav', b }); }
+  return { n, zip: out.length ? await Voces.zip(out) : null };
+}
 async function backup(){ await load(); const o = { app: 'mi-ingles-reparto', v: 1 }; for (const k in PAG) o[k] = await PAG[k].out(); return json(o); }
 /* Vale la copia completa de aquí y también las copias sueltas que hacía cada sección (también las de Mi Voz) */
 async function restore(d){
@@ -99,5 +108,5 @@ const OLA = 50;
 function olaHoy(){ const u = Math.max(0, ...Object.keys(D.X.h).map(Number)), fin = C[C.length - 1].dia, tope = u >= fin ? fin : u - OLA + 1; for (let k = 1; k <= tope; k++) if (!D.X.o[k]) return k; return 0; }
 /* Tiempo de estudio sumando todos los aparatos: { dias: { día: segundos }, sec: [jardín, lección, oído, voz], total } */
 function tiempo(){ const r = { dias: {}, sec: [0, 0, 0, 0], total: 0 }; Object.values(D.T).forEach(m => Object.entries(m).forEach(([k, x]) => x.forEach((s, i) => { r.dias[k] = (r.dias[k] || 0) + s; r.sec[i] += s; r.total += s; }))); return r; }
-window.Datos = { tiempo, leccionHoy, olaHoy, OLA, saveX, D, W, SRC, C, load, saveL, drive, backup, restore, today, dayOf, get: LS.get };
+window.Datos = { misFrases, tiempo, leccionHoy, olaHoy, OLA, saveX, D, W, SRC, C, load, saveL, drive, backup, restore, today, dayOf, get: LS.get };
 })();
