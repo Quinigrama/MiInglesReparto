@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#174a2e">
+<title>Radio Reparto · Mi Inglés de Reparto</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="stylesheet" href="estilo.css">
+<style>
+section{display:grid;gap:14px;align-content:start}.barra{margin:0}.barra h2{font-size:22px}
+.aparato{background:linear-gradient(#8a4f24,#6d3b18);border:3px solid #4b270e;border-radius:22px;padding:16px;box-shadow:0 8px 20px rgba(0,0,0,.4);display:grid;gap:12px}
+.dial{background:#fff3d2;color:#3b2a00;border-radius:12px;padding:12px 14px;box-shadow:inset 0 2px 8px rgba(0,0,0,.35);text-align:center;min-height:104px;display:grid;align-content:center;gap:4px}
+.dial small{font-weight:700;color:#8a4f24;font-size:14px}.dial b{font-size:21px;line-height:1.25}.dial .habla{font-size:16px;min-height:1.4em}
+.rejilla{height:26px;border-radius:8px;background:repeating-linear-gradient(90deg,#3b1f0b 0 5px,#8a4f24 5px 10px)}
+.aparato.suena .rejilla{animation:vib .5s ease-in-out infinite alternate}@keyframes vib{to{opacity:.55}}
+.mandos{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:10px}.mandos button{min-height:58px;font-size:22px;font-weight:800;background:rgba(0,0,0,.3)}.mandos #ply{background:var(--oro);color:#3b2a00;box-shadow:0 5px 0 #a8801f}
+.pausa{height:9px;border-radius:9px;background:rgba(0,0,0,.35);overflow:hidden}.pausa i{display:block;height:100%;width:0;background:#7bd389}
+audio{width:100%}
+.lista{display:grid;gap:6px}.lista button{background:rgba(255,255,255,.1);padding:12px 14px;text-align:left;font-weight:700;font-size:17px;border:2px solid transparent}.lista [aria-current=true]{border-color:var(--oro)}
+.guion p{margin:7px 0;font-size:17px;line-height:1.45;border-radius:8px;padding:2px 6px}.guion b{color:var(--oro)}.guion i{font-style:normal;color:#9be8a8}.guion .ya{background:rgba(242,193,78,.2)}
+</style>
+</head>
+<body>
+<section>
+  <div class="barra"><a class="boton volver" href="index.html" aria-label="Volver al inicio">←</a><h2>📻 Radio Reparto</h2><span id="driveChip" style="display:contents"></span></div>
+  <div class="aparato" id="apa">
+    <div class="dial"><small id="dPro"></small><b id="dBlo"></b><span class="habla" id="dHab" role="status"></span></div>
+    <div class="rejilla" aria-hidden="true"></div>
+    <div class="pausa"><i id="pa"></i></div>
+    <div class="mandos" id="man"><button id="ant" aria-label="Parte anterior">⏮</button><button id="ply">▶ Escuchar</button><button id="sig" aria-label="Parte siguiente">⏭</button></div>
+    <audio id="au" controls preload="metadata" hidden></audio>
+  </div>
+  <div class="grupo" id="natu"></div>
+  <div class="grupo"><h3>Las partes del programa</h3><div class="lista" id="lis"></div></div>
+  <details class="grupo"><summary>📜 Leer el guion</summary><div class="guion" id="gui"></div></details>
+  <details class="grupo"><summary>🎧 Hacer otra versión con NotebookLM</summary>
+    <p class="nota">NotebookLM no deja que otra app lo maneje, así que esto va a mano: descarga los apuntes, súbelos a un cuaderno nuevo en <a href="https://notebooklm.google.com" target="_blank" rel="noopener">notebooklm.google.com</a> y, al personalizar el audio, pega las instrucciones.</p>
+    <div class="fila"><button class="secund" id="apu">⇩ Apuntes</button><button class="secund" id="ins">Copiar instrucciones</button></div><p class="status" id="nSt" role="status"></p></details>
+  <p class="nota">Si conduces, escúchala como cualquier radio y no toques el móvil.</p>
+</section>
+<script src="users.js"></script>
+<script src="voces.js"></script>
+<script src="drive.js"></script>
+<script src="curso-datos.js"></script>
+<script src="curso-mems.js"></script>
+<script src="datos.js"></script>
+<script src="radio-datos.js"></script>
+<script src="radio.js"></script>
+<script src="tiempo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

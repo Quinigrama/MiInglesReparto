@@ -19,7 +19,7 @@ const files = async (dbp, st) => { const o = {}; for (const k of await tx(dbp, s
 const W = C.flatMap(d => d.palabras.map(p => ({ en: p[0], es: p[2], dia: d.dia }))), HAY = new Set(W.map(w => w.en));
 const SRC = []; C.forEach(d => { SRC.push({ k: d.dia + (d.v ? 'v' + d.v : ''), n: 'Día ' + d.dia }); const t = TX.find(x => x.leccion === d.leccion); if (t && d.dia % 5 === 0) SRC.push({ k: 'L' + t.leccion, n: 'Texto ' + t.leccion }); });
 const LINES = new Set(C.flatMap(d => d.dialogo.map((_, i) => d.dia + (d.v ? 'v' + d.v : '') + '-' + i)).concat(TX.flatMap(t => t.frases.map((_, i) => 'L' + t.leccion + '-' + i))));
-const G0 = () => ({ pts: 0, racha: 0, dia: 0, rec: 0 }), S0 = () => ({ D: {}, F: {}, A: {}, T: { dia: 0, s: 0, racha: 0 } }), L0 = () => ({ m: {}, d: [] }), X0 = () => ({ h: {}, o: {}, r: {} });
+const G0 = () => ({ pts: 0, racha: 0, dia: 0, rec: 0 }), S0 = () => ({ D: {}, F: {}, A: {}, T: { dia: 0, s: 0, racha: 0 } }), L0 = () => ({ m: {}, d: [] }), X0 = () => ({ h: {}, o: {}, r: {}, p: {} });
 const D = { P: {}, MY: {}, G: G0(), S: S0(), best: {}, fechas: {}, nAudio: 0, L: L0(), X: X0(), T: {} };
 async function load(){
   const j = await tx(JD(), 'kv', 'readonly', s => s.get('todo')) || {}; D.P = j.P || {}; D.MY = j.MY || {}; D.G = { ...G0(), ...j.G };
@@ -59,7 +59,7 @@ const PAG = {
       const n = await Voces.juntar(d, ya, D.fechas, k => tx(CD(), 'audio', 'readonly', s => s.get(k)), (k, b) => tx(CD(), 'audio', 'readwrite', s => s.put(b, k)));
       await tx(CD(), 'kv', 'readwrite', s => s.put(D.fechas, 'fechas'));
       await tx(CD(), 'kv', 'readwrite', s => s.put(D.best, 'best')); D.nAudio = ya.size; return n; } },
-  /* X.h[día] = cuándo se hizo la lección por última vez · X.o[día] = { t: cuándo, n: frases que salieron } en la segunda ola · X.r[día] = { t, di: lo que dijiste, bien: cómo lo diría un nativo } en el reto (el último) */
+  /* X.h[día] = cuándo se hizo la lección por última vez · X.o[día] = { t: cuándo, n: frases que salieron } en la segunda ola · X.r[día] = { t, di: lo que dijiste, bien: cómo lo diría un nativo } en el reto (el último) · X.p[programa] = cuándo se oyó en Radio Reparto */
   leccion: { app: 'leccion-reparto', que: 'lecciones', count: () => Object.keys(D.X.h).length + Object.keys(D.X.o).length,
     async out(){ return { app: 'leccion-reparto', v: 1, ...D.X }; },
     async in(d, how){
@@ -67,11 +67,12 @@ const PAG = {
       Object.entries(d.h || {}).forEach(([k, t]) => { if (vale(k) && num(t) > (X.h[k] || 0)){ X.h[k] = num(t); n++; } });
       Object.entries(d.o || {}).forEach(([k, v]) => { if (vale(k) && v && num(v.t) > ((X.o[k] || {}).t || 0)) X.o[k] = { t: num(v.t), n: num(v.n) }; });
       Object.entries(d.r || {}).forEach(([k, v]) => { if (vale(k) && v && num(v.t) > ((X.r[k] || {}).t || 0)) X.r[k] = { t: num(v.t), di: String(v.di || '').slice(0, 600), bien: String(v.bien || '').slice(0, 600) }; });
+      Object.entries(d.p || {}).forEach(([k, t]) => { if (/^\d{1,3}$/.test(k) && num(t) > (X.p[k] || 0)) X.p[k] = num(t); });
       LS.set('leccion-datos', X); return n; } },
   tiempo: { app: 'tiempo-reparto', que: 'días de estudio', count: () => Object.keys(D.T).length,
     async out(){ return { app: 'tiempo-reparto', v: 1, T: D.T }; },
     async in(d){                       // cada aparato lleva su cuenta: se juntan y vale la más alta de cada uno
-      let n = 0; Object.entries(d.T || {}).forEach(([a, ds]) => { if (!/^a[a-z0-9]{1,12}$/.test(a) || !ds) return; const m = D.T[a] = D.T[a] || {}; Object.entries(ds).forEach(([k, x]) => { if (!/^\d{5}$/.test(k) || !Array.isArray(x)) return; const y = m[k] || [0, 0, 0, 0]; m[k] = y.map((v, i) => Math.min(86400, Math.max(v, num(x[i])))); n++; }); });
+      let n = 0; Object.entries(d.T || {}).forEach(([a, ds]) => { if (!/^a[a-z0-9]{1,12}$/.test(a) || !ds) return; const m = D.T[a] = D.T[a] || {}; Object.entries(ds).forEach(([k, x]) => { if (!/^\d{5}$/.test(k) || !Array.isArray(x)) return; const y = m[k] || []; m[k] = [0, 1, 2, 3, 4].map(i => y[i] || 0).map((v, i) => Math.min(86400, Math.max(v, num(x[i])))); n++; }); });
       LS.set('tiempo-datos', D.T); return n; } },
   logros: { app: 'logros-reparto', que: 'medallas', count: () => Object.keys(D.L.m).length + D.L.d.length,
     async out(){ return { app: 'logros-reparto', v: 1, ...D.L }; },
@@ -106,7 +107,7 @@ function leccionHoy(){ const h = D.X.h, u = Math.max(0, ...Object.keys(h).map(Nu
 /* Segunda ola: al llegar a la lección 50 vuelve la 1, con la 51 la 2… Devuelve el primer día pendiente, o 0. Con el curso acabado se abren todas. */
 const OLA = 50;
 function olaHoy(){ const u = Math.max(0, ...Object.keys(D.X.h).map(Number)), fin = C[C.length - 1].dia, tope = u >= fin ? fin : u - OLA + 1; for (let k = 1; k <= tope; k++) if (!D.X.o[k]) return k; return 0; }
-/* Tiempo de estudio sumando todos los aparatos: { dias: { día: segundos }, sec: [jardín, lección, oído, voz], total } */
-function tiempo(){ const r = { dias: {}, sec: [0, 0, 0, 0], total: 0 }; Object.values(D.T).forEach(m => Object.entries(m).forEach(([k, x]) => x.forEach((s, i) => { r.dias[k] = (r.dias[k] || 0) + s; r.sec[i] += s; r.total += s; }))); return r; }
+/* Tiempo de estudio sumando todos los aparatos: { dias: { día: segundos }, sec: [jardín, lección, oído, voz, radio], total } */
+function tiempo(){ const r = { dias: {}, sec: [0, 0, 0, 0, 0], total: 0 }; Object.values(D.T).forEach(m => Object.entries(m).forEach(([k, x]) => x.forEach((s, i) => { r.dias[k] = (r.dias[k] || 0) + s; r.sec[i] += s; r.total += s; }))); return r; }
 window.Datos = { misFrases, tiempo, leccionHoy, olaHoy, OLA, saveX, D, W, SRC, C, load, saveL, drive, backup, restore, today, dayOf, get: LS.get };
 })();

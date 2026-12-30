@@ -99,3 +99,4 @@ a:not(.boton){color:var(--oro)}
 .cuenta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:center;font-size:15px;color:var(--muted)}.cuenta b{display:block;font-size:25px;color:var(--txt);line-height:1.25}
 .semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;margin-top:14px;text-align:center;font-size:14px;text-transform:uppercase}.semana div{display:grid;justify-items:center;gap:3px}.semana small{font-size:13px;color:var(--muted)}.semana i{display:block;width:100%;max-width:30px;border-radius:6px 6px 2px 2px;background:#7bd389}.semana .hoy{background:var(--oro)}
 summary{cursor:pointer;font-weight:700;padding:8px 0}.secc{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid rgba(255,255,255,.12);font-size:16px}
+.radio{background:#8a4f24!important}.radio small{display:block;font-size:15px;font-weight:600;opacity:.9;margin-top:2px}
