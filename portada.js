@@ -118,7 +118,7 @@ const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (navigator
 if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) $('bInst').hidden = true;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); listo = e; }); addEventListener('appinstalled', () => { $('bInst').hidden = true; aviso('¡Instalada! Búscala como «Mi Inglés»'); });
 $('bInst').onclick = async () => { if (listo){ const e = listo; listo = null; e.prompt(); return; }
-  ventana('<h2>📲 Instalar la app</h2><p>' + (ios ? 'Abre esta página en <b>Safari</b>, pulsa <b>Compartir</b> y elige <b>«Añadir a pantalla de inicio»</b>.' : 'Abre el menú <b>⋮</b> de Chrome y elige <b>«Añadir a pantalla de inicio»</b> o <b>«Instalar aplicación»</b>.') + '</p>'); };
+  ventana('<h2>📲 Instalar la app</h2><p>' + (ios ? 'Abre esta página en <b>Safari</b>, pulsa <b>Compartir</b> y elige <b>«Añadir a pantalla de inicio»</b>.' : /Android/i.test(navigator.userAgent) ? 'Abre el menú <b>⋮</b> de Chrome y elige <b>«Añadir a pantalla de inicio»</b> o <b>«Instalar aplicación»</b>.' : 'En el ordenador, usa <b>Chrome</b> o <b>Edge</b>, en una ventana normal (no de incógnito). Pulsa el icono de instalar que sale a la derecha de la barra de direcciones, o búscalo en el menú: en Chrome, <b>⋮ → Enviar, guardar y compartir</b>; en Edge, <b>⋯ → Aplicaciones</b>.') + '</p>'); };
 
 pinta().then(() => MiVozDrive.mount(window.Datos.drive(pinta), $('driveBox'), $('driveChip')));
 })();
